@@ -1,5 +1,4 @@
-use iso::grid::to_chunk_coord;
-use iso::maker::{ChunkSnapshot, snapshot, turned_blueprint};
+use iso::maker::{EditedWorld, MakerStep, turned_id};
 
 use crate::combat::{Placing, Plan, place_key};
 use crate::game::Game;
@@ -57,10 +56,13 @@ impl Game {
         let Plan::Free(id) = plan else {
             return plan.turn(&self.building);
         };
-        let catalog = self.manager.catalog();
+        let mut world = EditedWorld {
+            manager: &mut self.manager,
+            dressing: self.terrain_look.dressing_mut(),
+        };
         if let Some(session) = self.maker.as_mut()
-            && session.turn(catalog)
-            && let Some(turned) = session.held_blueprint(catalog)
+            && session.turn(&mut world)
+            && let Some(turned) = session.held_blueprint(world.manager.catalog())
         {
             *id = turned;
         }
@@ -69,20 +71,23 @@ impl Game {
     /// Whether `plan` has another look to change to.
     pub(crate) fn plan_turns(&self, plan: &Plan) -> bool {
         match plan {
-            Plan::Free(id) => {
-                turned_blueprint(id).is_some_and(|turned| self.blueprint(&turned).is_some())
-            }
+            Plan::Free(id) => turned_id(id).is_some_and(|turned| self.blueprint(&turned).is_some()),
             _ => plan.looks(&self.building) > 1,
         }
     }
 
     /// The chunk of what the editor is about to put up as it is now, to take it back.
-    pub(crate) fn editor_step(&mut self, placing: &Placing) -> Option<ChunkSnapshot> {
+    pub(crate) fn editor_step(&mut self, placing: &Placing) -> Option<MakerStep> {
         if self.maker.is_none() || !matches!(placing.held.plan, Plan::Free(_)) {
             return None;
         }
-        let dressing = self.terrain_look.dressing_mut();
-        snapshot(&self.manager, dressing, to_chunk_coord(placing.held.cell))
+        let world = EditedWorld {
+            manager: &mut self.manager,
+            dressing: self.terrain_look.dressing_mut(),
+        };
+        let mut step = MakerStep::new(&world);
+        step.keep(&world, placing.held.cell);
+        Some(step)
     }
 }
 

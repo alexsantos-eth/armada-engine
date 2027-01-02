@@ -16,7 +16,7 @@ writes the PNGs. The user guide is in [docs/TESTBED.md](../../../../docs/TESTBED
 Three decisions that are not obvious (the last two are the engine's):
 
 - **Edits have no rules of their own.** An `edit` of the script is turned into a `MakerBrush` and
-  applied with `iso::maker::apply_brush`, the same stroke the hand makes in `/maker`. So what a
+  applied with `iso::maker::apply_brush` to an `EditedWorld`, the same stroke the hand makes in `/maker`. So what a
   scene describes and what is built by hand land the same way, and an entity the editor would
   reject is rejected by the script too.
 - **A step either ends the frame or does not.** Those that only change the world (`phase`,

@@ -8,7 +8,7 @@ It only exists on the `/maker` route (web) or with the `--maker` argument (nativ
 
 - **Tools**: the seven tools and undo, and below them the choices of the one in hand (surface, tint zone, grass variant). With **Place**, the entity's row and `Choose` open the **picker**.
 - **Entity picker**: search field, categories, a paged grid of chips with the **sprite's preview**, and the entity in hand with its size. Search by name or by category (`houses`, `tree 2`). On touch, pressing the field brings up an **on-screen keyboard** (on desktop the real keyboard types); choosing an entity closes the panel to let the world be seen.
-- **World**: a **seed** field (a number or any word, which is turned into a number in a stable way), `Random`, `Play` (closes the editor and starts the normal game in a world with that seed; empty, it uses a random one; it is saved like any game) and `Edit`, which opens **the seed's world in the editor**: the world is streamed as in the game (`MakerSession::over_world`, any loaded chunk can be edited, undo goes back to the chunk of each stroke), but no save is loaded or written, and the dressing per tile (tints, variants) does not survive a chunk being unloaded.
+- **World**: a **seed** field (a number or any word, which is turned into a number in a stable way), `Random`, `Play` (closes the editor and starts the normal game in a world with that seed; empty, it uses a random one; it is saved like any game) and `Edit`, which opens **the seed's world in the editor**: the world is streamed as in the game (`MakerSession::over_world`, any loaded chunk can be edited, undo goes back to every chunk of the stroke), but no save is loaded or written, and the dressing per tile (tints, variants) does not survive a chunk being unloaded.
 - **Settings**: gathers what used to be loose — daylight (Auto/Dawn/Day/Afternoon/Night), visible terrain (`T`), jetpack (`J`) and data as text (`H`) — and, on touch, "Paint with the finger" (with it on the finger paints; without it, it walks with the stick).
 
 **Rule of the whole game: an open menu is modal.** While the editor's panel (or the shop, or the inventory) is open, nothing outside it receives input: no walking, jumping or gathering (the action button included), no backpack, no camera, no strokes on the world. `Game::menu_open()` is the only place that decides it; strokes resume on closing the panel (the press that closes it does not paint).
@@ -22,8 +22,8 @@ As soon as a tool is taken, the editor shows a **quick bar** next to the gear wi
 The split is deliberate:
 
 - `menu.rs` is **pure**: the state (`Menu`), the layout (`lay_out` returns `Widget`s with their rectangle, look and action) and the hit testing of presses (`widget_at`, `covers`, `blocked`). So the frame can ask what was pressed before painting, and paint afterwards with the same widgets. The drawing is in `ui::menu_draw` and only uses pieces of the UI kit (`lib/web/ui`).
-- `placing.rs` keeps the ghost of `Game::combat` equal to the entity in hand (`follow_editor`), attends to its buttons and gives the copy of the chunk for undoing. It does not touch a choice from the build list (when editing a world with a seed).
-- `session.rs` keeps the brush, the history, the menu and the tile under the pointer. A click or touch on a widget never reaches the world; a drag applies one stroke per tile, and only with a tool taken. It returns a `MakerOutcome`: the chunk whose light has to be baked again and the settings the menu changed (the game owns the light, the jetpack, the terrain and the data panel).
+- `placing.rs` keeps the ghost of `Game::combat` equal to the entity in hand (`follow_editor`), attends to its buttons and keeps the chunk as it was for undoing. It does not touch a choice from the build list (when editing a world with a seed).
+- `session.rs` keeps the menu and the engine's `MakerEditor` (`iso::maker`), which has the brush, the history and the tile under the pointer. Each frame it says where the pointer is and whether the menu has it; a click or touch on a widget never reaches the world; a drag applies one stroke per tile, and only with a tool taken. The whole drag is one step of `Undo`. It returns a `MakerOutcome`: the chunks whose light has to be baked again and the settings the menu changed (the game owns the light, the jetpack, the terrain and the data panel).
 - While the search field is typing, no other key acts (nor moves the player).
 
 The choices the panel offers (tint zones, grass variants) are read from `TerrainLook` at the centre of the edited chunk, so they are the palettes that chunk is really painted with.
@@ -52,13 +52,13 @@ Keys are read by actions of [`controls`](../controls/mod.md) (`controls::pressed
 
 ### `session.rs`
 
-- [`MakerSession`](session.rs) — The edited chunk, the brush, the history, the menu and the tile under the pointer.
+- [`MakerSession`](session.rs) — The edited chunk, the editor (brush, history and tile under the pointer) and the menu.
   - `update(frame, frame_ms) -> MakerOutcome`: lays out the menu, reads keyboard and pointer and applies one stroke at most.
   - `draw(manager, projection, skin, atlas)`: paints the highlighted tile, the menu and the notice.
   - `typing()`, `touch_blocks(touch)`, `opened_by(scene, catalog)`: whether the field has the keyboard, which rectangles the menu reserves from the fingers, and starting from a scene.
   - `held_blueprint`, `turn`, `put_down`, `remember`, `refuse_place`: the entity in hand, turning it, letting it go, keeping a step to undo and telling that it does not fit.
 - [`MakerFrame`](session.rs) — A frame's borrows: `ChunkManager`, `TerrainLook`, projection, the game's settings and whether there are touch controls.
-- [`MakerOutcome`](session.rs), [`Change`](session.rs) — What the frame asks of the game: baking a chunk again and the settings that were changed.
+- [`MakerOutcome`](session.rs), [`Change`](session.rs) — What the frame asks of the game: baking some chunks again and the settings that were changed.
 
 ### `placing.rs` (`impl Game`)
 
@@ -70,4 +70,5 @@ Keys are read by actions of [`controls`](../controls/mod.md) (`controls::pressed
 
 ### `session.rs`
 
-- `tool_for_key` (teclas 1–7), `cycled`, `cycled_top`, `HISTORY_STEPS` (40) y `NOTE_MS`.
+- `tool_for_key` (keys 1–7), `CHOICE_KEYS` (the keys that go through models, variants and tints, each with its `MakerCommand`) and `NOTE_MS`.
+- `MakerFrame::world` — The `EditedWorld` of a frame, over its chunks and the dressing of its `TerrainLook`.

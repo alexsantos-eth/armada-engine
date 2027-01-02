@@ -1,15 +1,12 @@
 mod browse;
 mod brush;
-mod dressing;
-mod edit;
-mod history;
-mod picking;
+mod world;
 
-pub use browse::{
-    ENTITY_CATEGORIES, EntityCategory, browse_entities, category_of, display_name, listed_index,
+pub use browse::{ENTITY_CATEGORIES, EntityCategory, browse_entities, category_of, listed_index};
+pub use brush::{MAKER_BRUSH, MAKER_CONFIG, MAKER_SURFACES, MakerBrush, MakerEditor, MakerStep};
+pub use world::EditedWorld;
+
+pub use iso_engine_core::maker::{
+    Dressing, EditableWorld, MakerChoices, MakerCommand, MakerPointer, MakerStroke, MakerTool,
+    Painted, apply_brush, display_name, pick_column, turned_id,
 };
-pub use brush::{MAKER_SURFACES, MAKER_TOOLS, MakerBrush, MakerTool, turned_blueprint};
-pub use dressing::Dressing;
-pub use edit::{MAKER_MAX_ELEVATION, MAKER_MIN_ELEVATION, MakerStroke, apply_brush};
-pub use history::{ChunkSnapshot, History, restore, snapshot};
-pub use picking::pick_column;

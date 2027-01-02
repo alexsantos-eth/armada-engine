@@ -728,10 +728,10 @@ impl Game {
             if outcome.start.is_some() {
                 self.start_world = outcome.start;
             }
-            if let Some(chunk) = outcome.rebake
-                && let Some(shadows) = self.shadows.as_mut()
-            {
-                shadows.forget(chunk);
+            if let Some(shadows) = self.shadows.as_mut() {
+                for chunk in outcome.rebake {
+                    shadows.forget(chunk);
+                }
             }
             self.update_editor_placing(placing);
         }
