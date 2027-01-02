@@ -26,9 +26,9 @@ The hero walks, runs, jumps (double jump with a flip), swims, climbs and can put
 
 | Component | Version |
 |-----------|---------|
-| **Game (iso-core)** | **0.198.23** |
+| **Game (iso-core)** | **0.198.24** |
 | Graphics-free domain (`iso`) | 0.39.11 |
-| Isometric engine (`iso-engine`) | 0.28.0 |
+| Isometric engine (`iso-engine`) | 0.29.0 |
 | Graphics / window | Macroquad 0.4.16 |
 | Language | Rust 1.99.1 (edition 2024) |
 
@@ -100,7 +100,7 @@ The window opens at **960×600 px**. The world comes from the default seed; ther
 
 ### Web (WASM)
 
-`lib/scripts/build-web.sh` compiles the client to WASM. `.github/workflows/deploy-cloudflare.yml` deploys it to Cloudflare (the `armada` Worker with static assets, `wrangler.jsonc`): production when a PR merges into `iso-rust`, and one preview URL per PR.
+`lib/scripts/build-web.sh` compiles the client to WASM and puts the site together with the engine's [`iso_web`](engine/docs/DEPLOYMENT.md), as `lib/site.json` says. `.github/workflows/deploy-cloudflare.yml` deploys it to Cloudflare (the `armada` Worker with static assets, `wrangler.jsonc`): production when a PR merges into `iso-rust`, and one preview URL per PR.
 
 ### Testing without a keyboard
 

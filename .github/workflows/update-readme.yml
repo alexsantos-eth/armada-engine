@@ -66,11 +66,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Scene paths are relative to lib/, as pr-screenshots.sh expects.
-          echo "scenes/pr-spawn.json" >"$RUNNER_TEMP/scenes.txt"
-          # The script never fails on one scene; a missing PNG below does.
-          bash .github/scripts/pr-screenshots.sh lib/target/release/iso-core "$RUNNER_TEMP/shots" \
-            "$RUNNER_TEMP/scenes.txt" || true
+          echo "lib/scenes/pr-spawn.json" >"$RUNNER_TEMP/scenes.txt"
+          # It never fails on one scene; a missing PNG below does.
+          PYTHONPATH=engine/tools python3 -m iso_ci play "$RUNNER_TEMP/scenes.txt" --folder lib \
+            --binary lib/target/release/iso-core --out "$RUNNER_TEMP/shots" || true
           png="$(find "$RUNNER_TEMP/shots/pr-spawn" -name spawn-day.png | head -n 1)"
           if [[ -z "$png" ]]; then
             echo "::warning::⚠️ pr-spawn produced no spawn-day.png; the README keeps its previous screenshot"

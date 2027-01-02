@@ -69,7 +69,7 @@ the domain or the client, follow `armada-engine-dev` as well; this skill rules o
 3. When it needs behaviour for the catalog, add it to `ArmadaUI` in `armada-ui.js`.
 4. Add its sample to the catalog `web/ui/index.html` and its row to the table of components of
    `lib/docs/UI-KIT.md`.
-5. **Look at it**: serve `lib/web/` (or `bash scripts/build-web.sh <dist>` and `python3 -m http.server`)
+5. **Look at it**: serve `lib/web/` (or `bash scripts/build-web.sh <dist>` and `PYTHONPATH=engine/tools python3 -m iso_web serve <dist>` from the root)
    and open `/ui/`; capture with Playwright (Chromium comes preinstalled) when there is no browser.
 
 A new item or tool icon is rendered bare with `artifacts/vox/clay/vox_icons.py

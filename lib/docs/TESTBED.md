@@ -271,7 +271,7 @@ This is how it is checked from a container without a screen. On macOS it runs wi
 `lib/`: it builds the native binary in release, runs the scenes with Xvfb and leaves the screenshots in a
 comment on the PR (updated on each push) and in an artifact of the run.
 
-Which scenes run (only those of the code the PR changes; `select-pr-scenes.sh`):
+Which scenes run (only those of the code the PR changes):
 
 - every `lib/scenes/*.json` the PR adds or changes (the `pr-*` ones too). It is the way to show
   the feature: a scene that frames it (with `edits`, `place`, `teleport` or a `seed`) goes
@@ -285,5 +285,6 @@ Which scenes run (only those of the code the PR changes; `select-pr-scenes.sh`):
 The images are uploaded to the orphan branch `pr-screenshots` (`pr-<n>/<sha>/…`), which only keeps
 PNGs and is never merged; on closing the PR its folder is deleted, but old comments can still be
 seen because they link the commit that published them. A scene that fails or runs out of time
-(`SCENE_TIMEOUT`, 300 s) appears in the comment's table without stopping the rest. The scripts are in
-`.github/scripts/`.
+(300 s) appears in the comment's table without stopping the rest. The steps are the
+engine's, in `engine/actions/` and `engine/tools/iso_ci`, and their guide is
+[Publishing a game](../../engine/docs/DEPLOYMENT.md).

@@ -3,7 +3,8 @@
 # Picks only the scenes tied to the code the PR changes (.github/pr-screenshots-map.txt plus the
 # scenes the PR adds or changes), builds the native client and runs them under Xvfb, and posts
 # the shots as one sticky comment on the PR. A PR whose changes need no game (docs, tests...)
-# builds nothing. The shots are also kept as a workflow artifact. Scene format: lib/docs/TESTBED.md.
+# builds nothing. The shots are also kept as a workflow artifact. Scene format: lib/docs/TESTBED.md. The steps are
+# the engine's (engine/actions/, engine/docs/DEPLOYMENT.md).
 name: PR screenshots
 
 on:
@@ -14,8 +15,6 @@ on:
       - "lib/**"
       - "engine"
       - ".github/workflows/pr-screenshots.yml"
-      - ".github/scripts/*pr-screenshots.sh"
-      - ".github/scripts/select-pr-scenes.sh"
       - ".github/pr-screenshots-map.txt"
 
 concurrency:
@@ -38,15 +37,8 @@ jobs:
           # are enough for the selector's diff and the full history is not downloaded.
           fetch-depth: 2
 
-      - name: Pick the scenes for the changed code 🎬
+      - uses: ./engine/actions/pick-scenes
         id: pick
-        run: |
-          bash .github/scripts/select-pr-scenes.sh "${{ github.event.pull_request.base.sha }}" \
-            >"$RUNNER_TEMP/scenes.txt"
-          count=$(grep -c . "$RUNNER_TEMP/scenes.txt" || true)
-          echo "count=$count" >>"$GITHUB_OUTPUT"
-          echo "### 🎬 Scenes picked: $count" >>"$GITHUB_STEP_SUMMARY"
-          sed 's/^/- /' "$RUNNER_TEMP/scenes.txt" >>"$GITHUB_STEP_SUMMARY"
 
       - name: System libraries (GL, ALSA, Xvfb) 🔊
         if: steps.pick.outputs.count != '0'
@@ -70,52 +62,13 @@ jobs:
         working-directory: lib
         run: cargo build --release --locked --bin iso-core
 
-      - name: Run the scenes 🎮
+      - uses: ./engine/actions/screenshots
         if: steps.pick.outputs.count != '0'
-        id: scenes
-        env:
-          SCENE_TIMEOUT: "300"
-        run: |
-          bash .github/scripts/pr-screenshots.sh lib/target/release/iso-core "$RUNNER_TEMP/shots" \
-            "$RUNNER_TEMP/scenes.txt"
-
-      - name: Keep the screenshots as an artifact 📦
-        if: always() && steps.pick.outputs.count != '0'
-        uses: actions/upload-artifact@v4
         with:
-          name: pr-${{ github.event.pull_request.number }}-screenshots
-          path: ${{ runner.temp }}/shots
-          retention-days: 14
-          if-no-files-found: warn
-
-      - name: Publish the screenshots 📸
-        # A fork's token cannot push or comment: the artifact is all it gets.
-        if: always() && steps.scenes.outcome != 'skipped' && github.event.pull_request.head.repo.full_name == github.repository
-        run: |
-          [ -f "$RUNNER_TEMP/shots/summary.md" ] || exit 0
-          bash .github/scripts/publish-pr-screenshots.sh "$RUNNER_TEMP/shots" \
-            "${{ github.event.pull_request.number }}" "${{ github.event.pull_request.head.sha }}" \
-            "$RUNNER_TEMP/comment.md"
-
-      - name: Comment on the PR 💬
-        if: always() && steps.scenes.outcome != 'skipped' && github.event.pull_request.head.repo.full_name == github.repository
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            const file = `${process.env.RUNNER_TEMP}/comment.md`;
-            if (!fs.existsSync(file)) return;
-            const body = fs.readFileSync(file, 'utf8');
-            const marker = '<!-- pr-screenshots -->';
-            const { owner, repo } = context.repo;
-            const issue_number = context.payload.pull_request.number;
-            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
-            const mine = comments.find(c => c.user.type === 'Bot' && c.body.startsWith(marker));
-            if (mine) {
-              await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
-            } else {
-              await github.rest.issues.createComment({ owner, repo, issue_number, body });
-            }
+          scenes: ${{ steps.pick.outputs.list }}
+          binary: lib/target/release/iso-core
+          # The game reads its content from the folder it runs in.
+          folder: lib
 
   cleanup:
     # Drops the PR's folder from the screenshots branch once the PR is closed. Comments keep
@@ -125,18 +78,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Remove pr-${{ github.event.pull_request.number }}/
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          git init -q work && cd work
-          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch -q --depth 1 origin pr-screenshots || exit 0
-          git checkout -q -B pr-screenshots FETCH_HEAD
-          [ -d "pr-$PR" ] || exit 0
-          git rm -rq "pr-$PR"
-          git commit -qm "screenshots: drop PR #$PR"
-          git push -q origin HEAD:pr-screenshots
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: ./engine/actions/drop-screenshots

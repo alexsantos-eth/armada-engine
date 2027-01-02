@@ -32,12 +32,12 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - name: Check the Cloudflare secrets 🔑
         id: gate
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "ready=false" >>"$GITHUB_OUTPUT"
@@ -45,8 +45,8 @@ jobs:
           else
             echo "ready=true" >>"$GITHUB_OUTPUT"
           fi
+      # Always, because the last step is in the engine and also says that the secrets are missing.
       - uses: actions/checkout@v4
-        if: steps.gate.outputs.ready == 'true'
         with:
           submodules: true
       - name: Rust toolchain (from lib/rust-toolchain.toml) 🦀
@@ -57,51 +57,16 @@ jobs:
         with:
           workspaces: lib
       - name: Build the site (lib/dist) 🏗️
+        id: build
         if: steps.gate.outputs.ready == 'true'
         working-directory: lib
         env:
           COMMIT_REF: ${{ github.event.pull_request.head.sha || github.sha }}
         run: bash scripts/build-web.sh dist
-      - name: Deploy to production 🌍
-        if: steps.gate.outputs.ready == 'true' && github.event_name == 'push'
-        run: npx --yes wrangler@4 deploy
-      - name: Upload a preview version 🚀
-        if: steps.gate.outputs.ready == 'true' && github.event_name == 'pull_request'
-        id: deploy
-        env:
-          ALIAS: pr-${{ github.event.pull_request.number }}
-        run: |
-          npx --yes wrangler@4 versions upload --preview-alias "$ALIAS" | tee deploy.log
-          url=$(grep -Eo 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | grep "^https://$ALIAS-" | tail -1 || true)
-          if [ -z "$url" ]; then
-            any=$(grep -Eo 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | tail -1 || true)
-            [ -n "$any" ] && url="https://$ALIAS-${any#https://*-}"
-          fi
-          echo "url=$url" >>"$GITHUB_OUTPUT"
-      - name: Comment the preview link on the PR 💬
-        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          GH_TOKEN: ${{ github.token }}
-          URL: ${{ steps.deploy.outputs.url }}
-          READY: ${{ steps.gate.outputs.ready }}
-          OUTCOME: ${{ steps.deploy.outcome }}
-          PR: ${{ github.event.pull_request.number }}
-          SHA: ${{ github.event.pull_request.head.sha }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          marker='<!-- pages-preview -->'
-          if [ -n "$URL" ]; then
-            msg="🚀 **Preview ready!**"$'\n\n'"👉 $URL"$'\n\n'"🔖 Commit \`${SHA:0:7}\` · [See the run]($RUN_URL)"
-          elif [ "$READY" != true ]; then
-            msg="⚠️ **No preview:** the repository is missing the \`CLOUDFLARE_API_TOKEN\` and \`CLOUDFLARE_ACCOUNT_ID\` secrets."
-          else
-            msg="❌ **The preview could not be published** 😢"$'\n\n'"🔎 See the [run]($RUN_URL) for the error."
-          fi
-          body="$marker"$'\n'"$msg"
-          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
-            --jq "[.[] | select(.body | contains(\"$marker\"))][0].id // empty")
-          if [ -n "$id" ]; then
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body"
-          else
-            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body"
-          fi
+      - name: Deploy and comment the preview link 🚀
+        if: always()
+        uses: ./engine/actions/cloudflare
+        with:
+          built: ${{ steps.build.outcome == 'success' }}
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

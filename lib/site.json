@@ -1,0 +1,17 @@
+{
+  "title": "Yorch Adventure",
+  "wasm": "target/wasm32-unknown-unknown/release/iso-core.wasm",
+  "page": "web/index.html",
+  "bundle": "web/mq_js_bundle.js",
+  "routes": ["maker", "space"],
+  "files": {
+    "manifest.json": "web/manifest.json",
+    "adapter.js": "web/adapter.js",
+    "cloud-config.js": "web/cloud-config.js",
+    "cloud-save.js": "web/cloud-save.js",
+    "content": "content",
+    "icons": "web/icons",
+    "splash": "web/splash",
+    "ui": "web/ui"
+  }
+}
