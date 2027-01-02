@@ -6,6 +6,7 @@ What someone who has just landed is told, in seventeen steps: look at the ship, 
 - **Time waits** (`Guide::freezes_time`): the world is born at the start of dawn and the clock does not move until the horde step is reached (or `GUIDE_WAITS`); then it runs and the horde comes out at the next change of phase.
 - **The first horde waits** (`Guide::holds_raids`) until the last step, or `GUIDE_WAITS` ticks (six minutes) when the player goes their own way.
 - **Texts** in `guide.<key>` of both catalogs; a test checks it.
+- **The mechanism is the engine's** ([`iso_engine_core::guide`](https://github.com/alexsantos-eth/iso-engine/blob/main/crates/iso-engine-core/src/guide/mod.md)): `Guide::follow` goes through the steps with its `GuideProgress`, and `Lessons` is its set of what was learnt.
 - **Lessons** (`Lesson`, `Lessons`): the fourteen controls that are taught, in the order they are taught. `Lessons::next` gives the first one not yet learnt among those that can be taught now; the client decides which and marks them with `learn`. Texts in `guide.touch.<key>` (fingers) and `guide.keys.<key>` (keyboard, with `%{key}`). `Upgrades` is not taught with the glove: its text is the note shown over the upgrades dialog until the player picks the first one.
 - **Saving** in `systems.guide` (`GUIDE_PART`): the step, how long the horde has waited and the lessons learnt by name (`learnt`; without it, none).
 

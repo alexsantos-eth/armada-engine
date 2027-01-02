@@ -1,10 +1,10 @@
+use iso_engine::guide::{Cap, KeysShow, MouseFace};
 use macroquad::prelude::*;
 
 use super::controls_draw::key_piece;
 use super::draw::{PRESS_OFFSET, PRESS_SCALE, draw_icon, draw_piece, posed, rgb};
 use super::skin::ClaySkin;
 use super::text::{Align, draw_text_in};
-use crate::guide::{Cap, KeysShow, MouseFace};
 
 /// The icons of the mouse: at rest, with its right button down and with its wheel turning.
 pub(crate) const MICE: [&str; 3] = ["mouse", "mouse_right", "mouse_wheel"];
