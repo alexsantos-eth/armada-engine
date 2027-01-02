@@ -219,7 +219,7 @@ The camera's height is the engine's `CameraFocus`: `frame.rs` advances it with t
   - Signature: `pub(crate) fn frame_projection(camera: Camera, level: f64, width: f32, height: f32, metrics: SceneMetrics) -> ProjectionConfig {`
 - [`draw_clouds`](scene.rs) — Draws the cloud shadows over the finished scene, under the HUD.
   - Signature: `pub(crate) fn draw_clouds(&mut self, frame_ms: f64, projection: &ProjectionConfig) {`
-- [`collect_scene`](scene.rs) — This frame's sprites: terrain and baked shadows, entities and their reflections, the player and the dust. The soft shadow of a body is cut with `iso::lighting::ground_diamonds`.
+- [`collect_scene`](scene.rs) — This frame's sprites: terrain and baked shadows, entities and their reflections, the player and the dust. The shadow of who moves is the engine's: `push_silhouette_shadow` when it has a drawing, `round_shadow` for loose pieces.
   - Signature: `pub(crate) fn collect_scene(&mut self, view: &FrameView) -> SceneStats {`
 
 #### Types

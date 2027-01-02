@@ -23,8 +23,6 @@ use crate::game::ground::ChunkGround;
 use crate::game::scene::{PlayerSprite, npc_sheets, player_sheets};
 use crate::gui::Route;
 use crate::lighting::shadow_view::ShadowScene;
-use crate::lighting::shadow_view_atlas::ShadowAtlas;
-use crate::lighting::shadow_view_masks::SilhouetteMasks;
 use crate::maker::MakerSession;
 use crate::player::body_motion::BodyMotion;
 use crate::player::dust_view::DustPuffs;
@@ -37,9 +35,11 @@ use crate::services::{MacroquadAudio, MacroquadUi};
 use crate::terrain::terrain_view_appearance::TerrainLook;
 use crate::terrain::terrain_view_blocks::TerrainFrames;
 use crate::touch::{TouchControls, coarse_pointer};
+use iso_engine::lighting::BoxMetrics;
 use iso_engine::perf::PerfLog;
 use iso_engine::presentation::{DepthMap, DepthMaterial, GradeConfig, GradeMaterial, SceneTarget};
 use iso_engine::scene::{CloudShadows, SceneConfig, SceneMaterial};
+use iso_engine::shadows::SilhouetteMasks;
 use iso_engine::water::Wake;
 
 /// The pattern of the cloud shadows, relative to the client root.
@@ -137,7 +137,7 @@ pub(crate) struct Game {
     /// The fires that light the view, on screen or just off it, for the light and the shadows.
     pub(crate) lit_fires: Vec<FireSpot>,
     /// The entities in view whose volume a fire can throw a shadow from, gathered with the fires.
-    pub(crate) fire_casters: Vec<crate::lighting::fire_shadow::FireCaster>,
+    pub(crate) fire_casters: Vec<iso_engine::shadows::FireCaster>,
     /// How strongly a fire's light reads under the grade on screen: faint by day, full at night.
     pub(crate) fire_response: f32,
     /// How far into the night the grade is: the fires shape faces and throw shadows only then.
@@ -398,7 +398,7 @@ impl Game {
             u32::from(atlas_image.height),
             &atlas_image.bytes,
         );
-        let masks = SilhouetteMasks::from_image(&atlas_image, &manifest);
+        let masks = SilhouetteMasks::new(&atlas_image, &manifest);
         drop(atlas_image);
         let clouds = match screen
             .during(0.45, load_texture(&client_path(CLOUD_SHADOW_SOURCE)))
@@ -419,9 +419,21 @@ impl Game {
                 crate::assets::sprites::WHITE_PATCH
             );
         }
-        let shadow_atlas = ShadowAtlas::new();
+        let metrics = SceneMetrics::for_pointer(coarse_pointer()).scaled(DEFAULT_ZOOM);
+        let tile_metrics = match scene.and_then(|scene| scene.zoom) {
+            Some(zoom) => metrics.scaled(zoom),
+            None => metrics,
+        };
+        let shadows = ShadowScene::new(
+            phase_at(iso::time::WORLD_START_TICK),
+            masks,
+            BoxMetrics {
+                tile_width: tile_metrics.tile_width,
+                box_height: tile_metrics.elevation_step,
+            },
+        );
         screen.show(0.6).await;
-        let material = match SceneMaterial::load(SceneConfig::DEFAULT, shadow_atlas.texture()) {
+        let material = match SceneMaterial::load(SceneConfig::DEFAULT, shadows.texture()) {
             Ok(material) => {
                 material.set_page_uv(page_uv);
                 Some(material)
@@ -456,20 +468,7 @@ impl Game {
             }
         };
         atlas.set_glow_material(glow_material);
-        let metrics = SceneMetrics::for_pointer(coarse_pointer()).scaled(DEFAULT_ZOOM);
-        let tile_metrics = match scene.and_then(|scene| scene.zoom) {
-            Some(zoom) => metrics.scaled(zoom),
-            None => metrics,
-        };
-        let shadows = material.is_some().then_some(masks).map(|masks| {
-            ShadowScene::new(
-                phase_at(iso::time::WORLD_START_TICK),
-                masks,
-                shadow_atlas,
-                tile_metrics.tile_width,
-                tile_metrics.elevation_step,
-            )
-        });
+        let shadows = material.is_some().then_some(shadows);
         let (terrain_frames, missing_terrain, missing_paths) = TerrainFrames::new(&atlas);
         for material in &missing_terrain {
             eprintln!("warning: the atlas has no block for {material:?}; it will not be drawn");

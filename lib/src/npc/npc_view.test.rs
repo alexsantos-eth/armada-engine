@@ -175,23 +175,6 @@ fn a_coat_is_its_three_channels_opaque() {
 }
 
 #[test]
-fn a_bigger_character_casts_a_bigger_shadow_from_the_same_spot() {
-    let shadow = PlayerShadow {
-        centre: iso::projection::ScreenPoint { x: 10.0, y: 20.0 },
-        width: 30.0,
-        height: 12.0,
-        alpha: 0.25,
-        shear: [[1.0, 0.0], [0.0, 1.0]],
-    };
-    let big = scaled_shadow(shadow, 1.5);
-    assert_eq!((big.width, big.height), (45.0, 18.0));
-    assert_eq!(
-        (big.centre, big.alpha, big.shear),
-        (shadow.centre, shadow.alpha, shadow.shear)
-    );
-}
-
-#[test]
 fn a_hop_plays_the_jump_sheet_through_its_five_phases() {
     let mut rabbit = Npc::new(NpcKind::Rabbit, 5, WorldCoord { x: 4, y: 4 }, 0);
     rabbit.step = Some(NpcStep {

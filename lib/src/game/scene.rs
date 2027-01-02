@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use iso::assets::{
     InkBox, SpriteBand, SpriteFrame, SpriteLayout, band_rows, footprint_band, ink_layout,
     reflection_asset, sway_cut, wavy_bands,
@@ -34,13 +36,16 @@ use crate::lighting::shadow_view;
 use crate::player::body_motion::{BodyMoment, BodyScale, body_quad};
 use crate::player::dust_view::DustGround;
 use crate::player::flip::FlipMoment;
-use crate::player::player_shadow::player_shadow;
 use crate::player::player_view::{PlayerMoment, jump_poses};
-use crate::player::silhouette_shadow;
 use crate::terrain::terrain_view_blocks::{Surroundings, TERRAIN_LAYER, collect_terrain_sprites};
 use crate::water::reflection_view::{
     Reflected, ReflectionSprite, collect_reflection, reflection_may_show,
 };
+use iso_engine::lighting::{ShadowReceiver, SilhouetteCaster, round_shadow};
+use iso_engine::shadows::{
+    FireCaster, FireSource, SilhouetteArt, SilhouetteStyle, push_silhouette_shadow, receiver_of,
+};
+use iso_engine::sprites::ShadeLattice;
 
 /// Tile heights above a market's ground point at which its icon floats.
 const FIRE_SHADOWS: bool = false;
@@ -68,13 +73,6 @@ pub(crate) fn preview_projection(
         origin_y,
     }
 }
-
-/// How much darker than the baked shadows the player's own is, so it still reads inside them.
-const IN_SHADOW_BOOST: f64 = 1.1;
-
-/// How far, as a fraction of a tile's width, the copies.
-const SOFTEN_RADIUS: f64 = 0.012;
-const SOFTEN_COPIES: f32 = 4.0;
 
 /// The player's artwork: its frame in the atlas and where that drawing belongs over the ground.
 #[derive(Clone, Copy)]
@@ -892,7 +890,7 @@ impl Game {
                         surface_at: |point| {
                             self.manager.column_at(point.x, point.y).map(|c| c.surface)
                         },
-                        stairs_shade: |at| self.shadows.as_ref()?.stairs_shade(coord, (at.x, at.y)),
+                        stairs_shade: |at| self.shadows.as_ref()?.shade_on_stairs(coord, at),
                     },
                     (f64::from(screen_width()), f64::from(screen_height())),
                     &mut self.draws,
@@ -1047,12 +1045,14 @@ impl Game {
                 }
                 let size = entity.size();
                 let strips = strip_count(size);
-                let shade = self.shadows.as_ref().and_then(|shadows| {
-                    let fade = shadows.chunk_fade(coord);
-                    shadows
-                        .shade_of(coord, (entity.x(), entity.y()))
-                        .and_then(|grid| shadow_view::lattice_of(grid, fade))
-                });
+                let cell = WorldCoord {
+                    x: entity.x(),
+                    y: entity.y(),
+                };
+                let shade = self
+                    .shadows
+                    .as_ref()
+                    .and_then(|shadows| shadows.shade_on(coord, cell));
                 let along_y = entity.length_axis() == Some(iso::entities::EntityLengthAxis::Y);
                 let (half, quarter) = (projection.tile_width / 2.0, projection.tile_height / 2.0);
                 let step = if along_y {
@@ -1378,22 +1378,13 @@ impl Game {
                         (projection, phase),
                     );
                 }
-                let shade = self.shadows.as_ref().and_then(|shadows| {
-                    let receiver = shadow_view::receiver_of(
-                        layout,
-                        feet,
-                        (rp.x + 0.5, rp.y + 0.5),
-                        rp.elevation + rp.height,
-                    );
-                    let home = iso::grid::to_chunk_coord(WorldCoord {
-                        x: receiver.foot.0.floor() as i32,
-                        y: receiver.foot.1.floor() as i32,
-                    });
-                    let fade = shadows.chunk_fade(home);
-                    shadows
-                        .shade_moving(&self.manager, &receiver)
-                        .and_then(|grid| shadow_view::lattice_of(&grid, fade))
-                });
+                let receiver = receiver_of(
+                    layout,
+                    feet,
+                    (rp.x + 0.5, rp.y + 0.5),
+                    rp.elevation + rp.height,
+                );
+                let shade = self.shade_on_moving(&receiver);
                 self.reflection_fade = if climbing.is_some() {
                     0.0
                 } else {
@@ -1490,7 +1481,7 @@ impl Game {
                 }
             }
             None => {
-                let shadow = player_shadow(ground_feet, rp.height, projection, phase.light());
+                let shadow = round_shadow(ground_feet, rp.height, projection, phase.light());
                 self.draws.push(SpriteDraw::ground_ellipse(
                     player_key(
                         column,
@@ -1526,10 +1517,7 @@ impl Game {
             scale,
             strength,
         } = piece;
-        let mut shadow = crate::npc::npc_view::scaled_shadow(
-            player_shadow(ground, lift, projection, light),
-            scale,
-        );
+        let mut shadow = round_shadow(ground, lift, projection, light).scaled(scale);
         shadow.alpha *= strength as f32;
 
         let outline = iso::lighting::sheared_ellipse(
@@ -1570,71 +1558,29 @@ impl Game {
         (x, y, level): (f64, f64, f64),
         (projection, phase): (ProjectionConfig, iso::lighting::BakePhase),
     ) {
-        let light = phase.light();
-        let caster = silhouette_shadow::Caster {
+        let caster = SilhouetteCaster {
             quad,
             feet: (feet.x, feet.y),
             foot: (x + 0.5, y + 0.5),
             elevation: level,
         };
-        let pieces =
-            silhouette_shadow::silhouette_pieces(&caster, &light.shadow, projection, |cx, cy| {
-                manager.column_at(cx, cy).map(|c| c.elevation)
-            });
-        if pieces.is_empty() {
-            return;
-        }
-        let points: Vec<iso::lighting::ShadowPoint> = pieces
-            .iter()
-            .flat_map(|piece| {
-                piece
-                    .world
-                    .iter()
-                    .map(|&(wx, wy)| iso::lighting::ShadowPoint {
-                        x: wx,
-                        y: wy,
-                        elevation: f64::from(piece.level),
-                    })
-            })
-            .collect();
-        let baked = shadows.map(|shadows| shadows.shade_points(manager, &points));
-        let air = ((level - f64::from(pieces[0].level)) / 3.0).clamp(0.0, 1.0);
-        let own = (light.opacity() * (1.0 - air * 0.5) * IN_SHADOW_BOOST) as f32;
-        let mut next = 0;
-        for piece in pieces {
-            let count = piece.world.len();
-            let alphas: Vec<f32> = (next..next + count)
-                .map(|index| {
-                    let there = baked.as_ref().map_or(0.0, |all| all[index]);
-                    ((own - there) / (1.0 - there).max(1e-3)).max(0.0)
-                })
-                .collect();
-            next += count;
-            let key = ground_key(
-                f64::from(piece.cell.0) + 0.5,
-                f64::from(piece.cell.1) + 0.5,
-                f64::from(piece.level),
-                shadow_view::GROUND_SHADOW_LAYER,
-                projection.tile_height,
-            );
-            let soft: Vec<f32> = alphas.iter().map(|alpha| alpha / SOFTEN_COPIES).collect();
-            let radius = projection.tile_width * SOFTEN_RADIUS;
-            for (dx, dy) in [
-                (0.0, 0.0),
-                (radius, 0.0),
-                (-radius, 0.0),
-                (0.0, radius),
-                (0.0, -radius),
-            ] {
-                let points = piece.points.iter().map(|p| (p.0 + dx, p.1 + dy)).collect();
-                draws.push(SpriteDraw::silhouette(
-                    key,
-                    texture,
-                    frame,
-                    (points, piece.uv.clone(), soft.clone()),
-                ));
-            }
-        }
+        push_silhouette_shadow(
+            &SilhouetteStyle::DEFAULT,
+            (
+                &shadow_view::ShadowLand(manager),
+                phase.light(),
+                shadows.map(|shadows| &**shadows),
+            ),
+            (SilhouetteArt { texture, frame }, &caster),
+            projection,
+            draws,
+        );
+    }
+
+    /// The baked shadows that fall on something that moves.
+    fn shade_on_moving(&self, receiver: &ShadowReceiver) -> Option<Rc<ShadeLattice>> {
+        let shadows = self.shadows.as_ref()?;
+        shadows.shade_moving(&shadow_view::ShadowLand(&self.manager), receiver)
     }
 
     fn collect_drops(&mut self, view: &FrameView) {
@@ -1813,18 +1759,8 @@ impl Game {
                 (projection, phase),
             );
         }
-        let shade = self.shadows.as_ref().and_then(|shadows| {
-            let receiver =
-                shadow_view::receiver_of(layout, feet, (at.x + 0.5, at.y + 0.5), elevation + lift);
-            let home = iso::grid::to_chunk_coord(WorldCoord {
-                x: receiver.foot.0.floor() as i32,
-                y: receiver.foot.1.floor() as i32,
-            });
-            let fade = shadows.chunk_fade(home);
-            shadows
-                .shade_moving(&self.manager, &receiver)
-                .and_then(|grid| shadow_view::lattice_of(&grid, fade))
-        });
+        let receiver = receiver_of(layout, feet, (at.x + 0.5, at.y + 0.5), elevation + lift);
+        let shade = self.shade_on_moving(&receiver);
         if !water.is_empty() {
             collect_reflection(
                 ReflectionSprite {
@@ -2052,7 +1988,7 @@ impl Game {
                 let volume = self
                     .shadows
                     .as_ref()
-                    .and_then(|shadows| shadows.volume_of(entity));
+                    .and_then(|shadows| shadows.volume_of(entity.texture_source()));
                 let flame = entity
                     .effect()
                     .and_then(crate::effects::emitters::flame_height);
@@ -2077,11 +2013,13 @@ impl Game {
                     });
                 }
                 if let Some(volume) = volume {
-                    self.fire_casters
-                        .push(crate::lighting::fire_shadow::FireCaster {
-                            volume,
-                            cell: (entity.x(), entity.y()),
-                        });
+                    self.fire_casters.push(FireCaster {
+                        volume,
+                        cell: WorldCoord {
+                            x: entity.x(),
+                            y: entity.y(),
+                        },
+                    });
                 }
             }
         }
@@ -2099,7 +2037,7 @@ impl Game {
             .lit_fires
             .iter()
             .filter(|_| night)
-            .map(|spot| crate::lighting::fire_shadow::FireSource {
+            .map(|spot| FireSource {
                 x: spot.x,
                 y: spot.y,
                 intensity: self.fire_response
@@ -2111,10 +2049,14 @@ impl Game {
                     },
             })
             .collect();
-        shadows.plan_fire_shadows(casters, &fires, (view.frame_ms / 1000.0) as f32);
+        shadows.plan_fires(casters, &fires, (view.frame_ms / 1000.0) as f32);
         let manager = &self.manager;
-        shadows.collect_fire_shadows(
-            |x, y| manager.column_at(x, y).map(|c| f64::from(c.elevation)),
+        shadows.collect_fires(
+            |at| {
+                manager
+                    .column_at(at.x, at.y)
+                    .map(|c| f64::from(c.elevation))
+            },
             view.projection,
             &mut self.draws,
         );

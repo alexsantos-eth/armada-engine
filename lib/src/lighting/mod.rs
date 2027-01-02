@@ -1,5 +1,2 @@
-pub mod fire_shadow;
 pub mod light_shafts;
 pub mod shadow_view;
-pub mod shadow_view_atlas;
-pub mod shadow_view_masks;
