@@ -34,8 +34,8 @@ const CLIMB: f64 = 0.16;
 /// The rocks the ground throws up around it, how long they take to get there and the brown they come out with.
 const ROCKS: usize = 15;
 const ROCK_MS: f64 = 130.0;
-const ROCK_TONE: u32 = 0x8d6548;
-const COAL_TONE: u32 = 0x524d4a;
+const ROCK_TONE: u32 = 0xa67c5c;
+const ASH_TONE: u32 = 0x8f8680;
 /// The stones that fly off burning, the milliseconds between two beads of their trail and how long a bead lasts.
 const STONES: usize = 7;
 const BEAD_MS: f64 = 54.0;
@@ -188,7 +188,7 @@ impl Blast {
         0.6 + 0.36 * self.radius
     }
 
-    /// Gives `push` the ring of rocks: where each one is, and brown until the fire blackens it.
+    /// Gives `push` the ring of rocks: where each one is, and brown until the fire turns it grey.
     fn each_rock(&self, push: &mut impl FnMut(Chunk, f64, Option<u32>)) {
         for rock in &self.rocks {
             let out = (0.25 + 0.75 * run(self.age_ms, ROCK_MS)) * self.radius;
@@ -207,7 +207,7 @@ impl Blast {
                 turn: (rock.seed * TAU + turned, turned * 0.4),
                 seed: rock.seed,
             };
-            push(chunk, 1.0, Some(blackened(ease(self.age_ms, 200.0, 520.0))));
+            push(chunk, 1.0, Some(ashen(ease(self.age_ms, 200.0, 520.0))));
         }
     }
 
@@ -275,7 +275,7 @@ impl Blast {
                 turn: (bit.seed * TAU + spin, spin * 0.8),
                 seed: bit.seed,
             };
-            push(chunk, 1.0, Some(blackened(0.45 + 0.55 * bit.seed)));
+            push(chunk, 1.0, Some(ashen(0.45 + 0.55 * bit.seed)));
         }
     }
 
@@ -411,11 +411,11 @@ impl Blast {
     }
 }
 
-/// The colour of a rock, `share` of the way from the brown of the ground to charcoal.
-fn blackened(share: f64) -> u32 {
+/// The colour of a rock, `share` of the way from the brown of the ground to pale ash.
+fn ashen(share: f64) -> u32 {
     [16, 8, 0].into_iter().fold(0, |whole, shift| {
         let channel = |tone: u32| f64::from((tone >> shift) & 0xff);
-        let (brown, coal) = (channel(ROCK_TONE), channel(COAL_TONE));
+        let (brown, coal) = (channel(ROCK_TONE), channel(ASH_TONE));
         whole | (((brown + (coal - brown) * share) as u32) << shift)
     })
 }

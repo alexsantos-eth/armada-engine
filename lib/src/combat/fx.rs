@@ -96,7 +96,7 @@ enum Look {
     Wake,
     /// A lump of clay that tumbles.
     Clay(u32),
-    /// A lump of fire that cools down to charcoal.
+    /// A lump of fire that cools down to pale ash.
     Flame,
     /// A dark lump of smoke, red at first.
     Soot,

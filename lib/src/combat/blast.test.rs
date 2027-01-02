@@ -50,7 +50,7 @@ fn it_opens_with_light_and_leaves_nothing_on_the_ground() {
 }
 
 #[test]
-fn its_fire_cools_to_charcoal_as_it_climbs() {
+fn its_fire_cools_to_pale_ash_as_it_climbs() {
     let (young, old) = (puffs_of(&blast(1.5, 300.0)), puffs_of(&blast(1.5, 1150.0)));
     assert!(young.iter().all(|(cold, _)| *cold < 0.4));
     assert!(old.iter().all(|(cold, _)| *cold > 0.95));
@@ -87,9 +87,9 @@ fn a_wider_one_is_bigger_up_to_a_limit() {
 }
 
 #[test]
-fn its_rocks_come_out_brown_and_blacken() {
-    assert_eq!(blackened(0.0), ROCK_TONE);
-    assert_eq!(blackened(1.0), COAL_TONE);
+fn its_rocks_come_out_brown_and_turn_grey() {
+    assert_eq!(ashen(0.0), ROCK_TONE);
+    assert_eq!(ashen(1.0), ASH_TONE);
 }
 
 /// The centre of the block of the ground of `HERE` drawn at a point of the screen.
