@@ -132,6 +132,6 @@ y E/S.
 
 The scene's header also hands out tools (`tools`, ids `Tools::gain` accepts) besides `carry` and `wallet`.
 
-`raid` steps with `owned` and `guide` touch the buttons of what is built, or of the ship, next to the player, and set the guide to a step; in scenes the guide is off until then. `lesson` teaches a single gesture with the glove (it asks for `touch`, which starts the touch controls with `touch::touch_controls`). A scene that fells or mines declares its tools in `tools`: the player no longer starts with any.
+`raid` steps with `owned` and `guide` touch the buttons of what is built, or of the ship, next to the player, and set the guide to a step, with every lesson learnt (`Lessons::all`); in scenes the guide is off until then. `lesson` teaches a single gesture with the glove (it asks for `touch`, which starts the touch controls with `touch::touch_controls`). A scene that fells or mines declares its tools in `tools`: the player no longer starts with any.
 
 The `raid` step with `give` puts material in the backpack halfway through a scene.

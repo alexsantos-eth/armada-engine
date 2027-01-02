@@ -21,7 +21,7 @@ pub fn with_guide(mut systems: serde_json::Value, guide: &Guide) -> serde_json::
         version: GUIDE_PART_VERSION,
         step: guide.step,
         waited: guide.waited,
-        learnt: guide.lessons,
+        learnt: guide.lessons.clone(),
     };
     let value = serde_json::to_value(part).unwrap_or(serde_json::Value::Null);
     if let Some(object) = systems.as_object_mut() {

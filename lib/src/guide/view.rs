@@ -7,7 +7,8 @@ use iso::inventory::Tools;
 use iso::items::ToolKind;
 use iso::projection::{GridPoint, ProjectionConfig, project_block};
 use iso::services::{AudioService, SoundEvent};
-use macroquad::math::{Rect, vec2};
+use iso_engine::guide::edge_point;
+use macroquad::math::Rect;
 use macroquad::prelude::{screen_height, screen_width};
 
 use crate::combat::{BuildRow, LevelsLayout, Plan, RowTake};
@@ -85,7 +86,7 @@ impl GuideView {
 pub(crate) fn opening(saved: Option<&serde_json::Value>, skips: bool) -> Guide {
     match saved {
         _ if skips => Guide {
-            lessons: Lessons::ALL,
+            lessons: Lessons::all(),
             ..Guide::over()
         },
         Some(systems) => saved_guide(systems).unwrap_or_else(Guide::over),
@@ -173,24 +174,6 @@ const fn icon_of(step: GuideStep) -> &'static str {
         GuideStep::Build | GuideStep::Upgrade => crate::combat::BUILD_ICON,
         GuideStep::Raid => "bone",
     }
-}
-
-/// Where the mark of `target` goes: over it, or at the edge of `room` on the way there when it is outside.
-pub(crate) fn edge_point(room: Rect, target: (f32, f32)) -> (f32, f32) {
-    if room.contains(vec2(target.0, target.1)) {
-        return target;
-    }
-    let middle = room.center();
-    let way = (target.0 - middle.x, target.1 - middle.y);
-    let share = |long: f32, half: f32| {
-        if long.abs() < 1e-3 {
-            f32::INFINITY
-        } else {
-            half / long.abs()
-        }
-    };
-    let reach = share(way.0, room.w / 2.0).min(share(way.1, room.h / 2.0));
-    (middle.x + way.0 * reach, middle.y + way.1 * reach)
 }
 
 impl Game {
@@ -693,7 +676,7 @@ impl Game {
             return Some(GuideChip {
                 icon: "hand",
                 text: self.lesson_text(lesson),
-                age_ms: self.guide.coach.age_ms,
+                age_ms: self.lesson_age(),
                 lift: self.lesson_lift(),
             });
         }
@@ -740,7 +723,7 @@ impl Game {
             return;
         }
         self.guide.guide = Guide {
-            lessons: self.guide.guide.lessons,
+            lessons: std::mem::take(&mut self.guide.guide.lessons),
             ..Guide::over()
         };
         self.unsaved_changes = true;

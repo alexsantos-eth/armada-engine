@@ -1,3 +1,5 @@
+use iso_engine_core::guide::GuideProgress;
+
 use super::lessons::Lessons;
 
 /// Ticks after which the first raid comes however far the player has got.
@@ -129,8 +131,17 @@ impl GuideStep {
         }
     }
 
-    /// Whether `facts` leave nothing to do in it; what comes later counts for what comes before.
-    const fn done(self, facts: GuideFacts) -> bool {
+    /// Whether it asks the player to build something, by the clicks of the backpack.
+    pub const fn by_clicks(self) -> bool {
+        matches!(self, Self::Compass | Self::Clock | Self::Build)
+    }
+}
+
+impl iso_engine_core::guide::GuideStep for GuideStep {
+    type Facts = GuideFacts;
+    const ALL: &'static [Self] = &GUIDE_STEPS;
+
+    fn is_done(self, facts: &GuideFacts) -> bool {
         match self {
             Self::Ship => facts.ship_seen || facts.tooled || facts.built || facts.held,
             Self::Collect => {
@@ -155,21 +166,10 @@ impl GuideStep {
             Self::Raid => facts.held,
         }
     }
-
-    /// Whether it asks the player to build something, by the clicks of the backpack.
-    pub const fn by_clicks(self) -> bool {
-        matches!(self, Self::Compass | Self::Clock | Self::Build)
-    }
-
-    /// The step after it, if there is one.
-    fn next(self) -> Option<Self> {
-        let at = GUIDE_STEPS.iter().position(|step| *step == self)?;
-        GUIDE_STEPS.get(at + 1).copied()
-    }
 }
 
 /// How far the player is in the guide; it only goes on, never back.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Guide {
     /// The step they are on, or `None` once it is over.
     pub step: Option<GuideStep>,
@@ -190,7 +190,7 @@ impl Guide {
         Self {
             step: Some(step),
             waited: 0,
-            lessons: Lessons::NONE,
+            lessons: Lessons::none(),
         }
     }
 
@@ -199,19 +199,16 @@ impl Guide {
         Self {
             step: None,
             waited: 0,
-            lessons: Lessons::NONE,
+            lessons: Lessons::none(),
         }
     }
 
     /// Moves on past every step `facts` leave done; tells whether the step changed.
     pub fn follow(&mut self, facts: GuideFacts) -> bool {
-        let before = self.step;
-        while let Some(step) = self.step
-            && step.done(facts)
-        {
-            self.step = step.next();
-        }
-        self.step != before
+        let mut progress = GuideProgress { step: self.step };
+        let moved = progress.follow(&facts);
+        self.step = progress.step;
+        moved
     }
 
     /// Whether the world's clock stands still: from the landing until the guide is ready for the first raid.

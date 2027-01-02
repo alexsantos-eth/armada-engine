@@ -188,7 +188,7 @@ fn take_raid_step(game: &mut Game, run: &mut ScriptRun, step: SceneRaid) {
         }),
         SceneRaid::Guide(step) => {
             let guide = iso::guide::Guide {
-                lessons: iso::guide::Lessons::ALL,
+                lessons: iso::guide::Lessons::all(),
                 ..iso::guide::Guide::at(step)
             };
             game.guide = crate::guide::GuideView::new(guide);

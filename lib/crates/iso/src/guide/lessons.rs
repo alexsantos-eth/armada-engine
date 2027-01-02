@@ -1,3 +1,5 @@
+use iso_engine_core::guide;
+
 /// One of the controls the game teaches by showing where to touch or what to press.
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, serde::Serialize, serde::Deserialize,
@@ -74,60 +76,21 @@ impl Lesson {
     }
 }
 
-/// The lessons a player has already learnt.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-#[serde(from = "Vec<Lesson>", into = "Vec<Lesson>")]
-pub struct Lessons(u16);
+impl guide::Lesson for Lesson {
+    const ALL: &'static [Self] = &LESSONS;
 
-impl Lessons {
-    /// The lessons of who has learnt none.
-    pub const NONE: Self = Self(0);
-    /// The lessons of who has learnt them all.
-    pub const ALL: Self = Self((1 << LESSONS.len()) - 1);
-
-    /// Whether `lesson` is among them.
-    pub const fn knows(self, lesson: Lesson) -> bool {
-        self.0 & (1 << lesson as u16) != 0
-    }
-
-    /// Adds `lesson`; tells whether it was new.
-    pub const fn learn(&mut self, lesson: Lesson) -> bool {
-        let new = !self.knows(lesson);
-        self.0 |= 1 << lesson as u16;
-        new
-    }
-
-    /// The same without `lesson`, to be taught again.
-    pub const fn without(self, lesson: Lesson) -> Self {
-        Self(self.0 & !(1 << lesson as u16))
-    }
-
-    /// The first one left to learn among those that can be taught now.
-    pub fn next(self, teachable: impl Fn(Lesson) -> bool) -> Option<Lesson> {
-        LESSONS
-            .into_iter()
-            .find(|lesson| !self.knows(*lesson) && teachable(*lesson))
-    }
-}
-
-impl From<Vec<Lesson>> for Lessons {
-    fn from(learnt: Vec<Lesson>) -> Self {
-        let mut lessons = Self::NONE;
-        for lesson in learnt {
-            lessons.learn(lesson);
+    fn practice_ms(self) -> f64 {
+        match self {
+            Self::Walk => 700.0,
+            Self::Run => 500.0,
+            Self::Look => 300.0,
+            _ => 0.0,
         }
-        lessons
     }
 }
 
-impl From<Lessons> for Vec<Lesson> {
-    fn from(lessons: Lessons) -> Self {
-        LESSONS
-            .into_iter()
-            .filter(|lesson| lessons.knows(*lesson))
-            .collect()
-    }
-}
+/// The lessons a player has already learnt.
+pub type Lessons = guide::Lessons<Lesson>;
 
 #[cfg(test)]
 #[path = "lessons.test.rs"]
