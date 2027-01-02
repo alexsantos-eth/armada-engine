@@ -5,7 +5,7 @@ use iso_engine::minimap::{Minimap, MinimapConfig};
 
 use super::skin::MapColors;
 
-/// How far it shows, how often it is redrawn and how height shades it, with the kit's colour for the undiscovered.
+/// How far it shows, how often it is redrawn, how height shades it and the kit's colour for the undiscovered.
 pub(super) const fn config(colours: &MapColors) -> MinimapConfig {
     MinimapConfig {
         radius: 20,
