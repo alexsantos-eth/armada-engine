@@ -1,6 +1,6 @@
 # Villages and semantic zones
 
-The world does not scatter buildings: it gathers them in villages, and each village is a **grid of blocks cut by streets**. `iso::settlements` is a pure layer that runs before the WFC: it neither places anything nor touches the terrain, it only answers which zone covers a column, where the streets are and where each house goes. The content lives in `data/settlements.json` (`schemaVersion` 2) and is validated by `iso::settlements::parse_settlements` against the entity catalog and the families of `wfc.json`. The summary of the contract is in [ARCHITECTURE.md](ARCHITECTURE.md#villages-and-semantic-zones) and the API catalog in the `mod.md` of `iso::settlements`.
+The world does not scatter buildings: it gathers them in villages, and each village is a **grid of blocks cut by streets**. `iso::settlements` is a pure layer that runs before the WFC: it neither places anything nor touches the terrain, it only answers which zone covers a column, where the streets are and where each house goes. The mechanism is the engine's (`iso_engine_core::settlements`): sites, blocks, streets, lots and roads. The content lives in `data/settlements.json` (`schemaVersion` 2) and is validated by `iso::settlements::parse_settlements` against the entity catalog and the families of `wfc.json`. The summary of the contract is in [ARCHITECTURE.md](ARCHITECTURE.md#villages-and-semantic-zones) and the API catalog in the `mod.md` of `iso::settlements`.
 
 ## Sites
 
@@ -52,11 +52,11 @@ The profiles set the wfc weight of houses to `0` in every zone: a house only exi
 
 ## Streets
 
-`iso::paths::pave` turns into road every earth column `WorldSettlements::streets_over` marks and lays the stairs of its climbs. As the layout is a function of the seed, a street crosses from one chunk to another without cuts. Then `connect_roads` joins whatever has `roadAccess`, starting with every road already paved inside the network: a village house, which already touches its street, draws nothing, and a stray building in the field draws its branch to the nearest street of the chunk.
+`iso::paths::pave_with` turns into road every earth column `WorldSettlements::paving_over` marks and lays the stairs of its climbs. As the layout is a function of the seed, a street crosses from one chunk to another without cuts. Then `connect_roads` joins whatever has `roadAccess`, starting with every road already paved inside the network: a village house, which already touches its street, draws nothing, and a stray building in the field draws its branch to the nearest street of the chunk.
 
 ## Network between villages
 
-`WorldSettlements::roads_over` (`settlements/network.rs`) connects the whole world: each site of the grid joins its east and south neighbours. A village offers the end of its four exits (`Settlement::gates`: west, east, north, south), and a site without a village puts a crossing at a point of its cell. Each road leaves its end straight, bends once at a point that comes from the seed and enters the neighbouring end straight, with a width of 1. Everything is a pure function of the seed and the coordinates, so two neighbouring chunks pave the same columns at their seam. When paving, the network skips bare earth (`ground`) and water: the earth patches are small, and the road stops at one edge and goes on at the other. The stairs are laid by `place_stairs` as in the streets, without parallel doubles.
+`WorldSettlements::roads_over` (the engine's) connects the whole world: each site of the grid joins its east and south neighbours. A village offers the end of its four exits (`Settlement::gates`: west, east, north, south), and a site without a village puts a crossing at a point of its cell. Each road leaves its end straight, bends once at a point that comes from the seed and enters the neighbouring end straight, with a width of 1. Everything is a pure function of the seed and the coordinates, so two neighbouring chunks pave the same columns at their seam. When paving, the network skips bare earth (`ground`) and water: the earth patches are small, and the road stops at one edge and goes on at the other. The stairs are laid by `place_stairs` as in the streets, without parallel doubles.
 
 ## Vegetation
 

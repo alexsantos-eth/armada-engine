@@ -124,7 +124,7 @@ fn grass(area: WorldRect) -> Vec<TerrainColumn> {
 }
 
 fn site_area(field: &WorldSettlements) -> WorldRect {
-    let spacing = field.catalog().spacing;
+    let spacing = field.config().spacing;
     WorldRect {
         min_x: 0,
         min_y: 0,
@@ -191,11 +191,11 @@ fn a_lot_raises_only_what_its_zone_weighs() {
     let catalog = catalog();
     let field = settlements(&catalog);
     let area = site_area(&field);
-    let centre = field.catalog().zone_of(ZoneRole::Center);
+    let centre = field.config().zone_of(ZoneRole::Center);
     let built = raise(&grass(area), &field);
     for lot in field.lots_in(area) {
         let entity = building_of(&lot, &built).expect("every lot is raised");
-        if lot.zone == centre {
+        if Some(lot.zone) == centre {
             assert!(
                 entity.type_().starts_with("mead_hall") || entity.type_() == "cottage",
                 "{}",
@@ -215,11 +215,11 @@ fn a_lot_raises_only_what_its_zone_weighs() {
 fn a_building_that_does_not_fit_gives_way_to_the_next_one_its_zone_weighs() {
     let catalog = catalog();
     let field = settlements(&catalog);
-    let centre = field.catalog().zone_of(ZoneRole::Center);
+    let centre = field.config().zone_of(ZoneRole::Center);
     let lot = field
         .lots_in(site_area(&field))
         .into_iter()
-        .find(|lot| lot.zone == centre)
+        .find(|lot| Some(lot.zone) == centre)
         .expect("the centre raises a lot");
     let mut columns = grass(site_area(&field));
     for column in columns.iter_mut().filter(|column| {
@@ -276,7 +276,7 @@ fn raising_the_same_chunk_twice_raises_the_same_buildings() {
 fn nothing_is_raised_where_no_settlement_stands() {
     let catalog = catalog();
     let field = settlements(&catalog);
-    let spacing = field.catalog().spacing;
+    let spacing = field.config().spacing;
     let bounds = field
         .lots_in(site_area(&field))
         .iter()
@@ -297,10 +297,10 @@ fn types_by_block(
     field: &WorldSettlements,
     built: &[Entity],
 ) -> std::collections::BTreeMap<(i32, i32), Vec<String>> {
-    let homes = field.catalog().zone_of(ZoneRole::Residential);
+    let homes = field.config().zone_of(ZoneRole::Residential);
     let mut blocks = std::collections::BTreeMap::new();
     for lot in field.lots_in(site_area(field)) {
-        if lot.zone != homes {
+        if Some(lot.zone) != homes {
             continue;
         }
         let entity = building_of(&lot, built).expect("every lot is raised");
@@ -446,10 +446,10 @@ fn a_block_raises_at_most_two_shops_however_many_its_zone_offers() {
     let catalog = dressing_catalog();
     let field = settlements_dressed(&catalog, true, r#""market_stall": 1000.0, "hut": 1.0"#, "");
     let built = raise_in(&catalog, &field);
-    let homes = field.catalog().zone_of(ZoneRole::Residential);
+    let homes = field.config().zone_of(ZoneRole::Residential);
     let mut shops = std::collections::BTreeMap::new();
     for lot in field.lots_in(site_area(&field)) {
-        if lot.zone != homes {
+        if Some(lot.zone) != homes {
             continue;
         }
         let entity = building_of(&lot, &built).expect("every lot is raised");

@@ -109,23 +109,15 @@ fn index(id: &str) -> usize {
 fn reads_the_field_and_the_block_layout() {
     let catalog = parse(&every_role()).expect("the fixture validates");
     assert_eq!(catalog.schema_version, SETTLEMENTS_SCHEMA_VERSION);
-    assert_eq!(catalog.spacing, 100);
-    assert_eq!(catalog.chance, 0.5);
-    let layout = catalog.layout;
-    assert_eq!((layout.blocks_min, layout.blocks_max), (3, 4));
+    let config = catalog.config;
+    assert_eq!((config.spacing, config.chance), (100, 0.5));
+    let layout = config.layout;
+    assert_eq!(layout.blocks, (3, 4));
     assert_eq!((layout.block, layout.street), (5, 1));
     assert_eq!((layout.edge, layout.exit), (2, 4));
-    assert_eq!(layout.trim, 0.25);
-    assert_eq!(layout.front_park, 0.5);
-    assert_eq!((layout.lots_min, layout.lots_max), (1, 2));
-    assert_eq!(layout.pitch(), 6);
-}
-
-#[test]
-fn the_widest_settlement_spans_its_blocks_streets_and_the_wider_of_edge_and_exit() {
-    let catalog = parse(&every_role()).expect("the fixture validates");
-    assert_eq!(catalog.layout.margin(), 4);
-    assert_eq!(catalog.layout.max_extent(), 4 * 6 + 1 + 2 * 4);
+    assert_eq!((layout.trim, layout.front_park), (0.25, 0.5));
+    assert_eq!((layout.lot, layout.lots), (2, (1, 2)));
+    assert!(!layout.inner_lots);
 }
 
 #[test]
@@ -133,7 +125,7 @@ fn reads_every_zone_with_its_role_and_share() {
     let catalog = parse(&every_role()).expect("the fixture validates");
     let ids: Vec<_> = catalog.zones.iter().map(|zone| zone.id.as_str()).collect();
     assert_eq!(ids, ["center", "homes", "park", "edge", "street"]);
-    let roles: Vec<_> = catalog.zones.iter().map(|zone| zone.role).collect();
+    let roles: Vec<_> = catalog.config.zones.iter().map(|zone| zone.role).collect();
     assert_eq!(
         roles,
         [
@@ -144,11 +136,11 @@ fn reads_every_zone_with_its_role_and_share() {
             ZoneRole::Street
         ]
     );
-    assert_eq!(catalog.zones[1].share, 3.0);
-    assert_eq!(catalog.zones[2].share, 1.0);
-    assert_eq!(catalog.zone_of(ZoneRole::Center), 0);
-    assert_eq!(catalog.zone_of(ZoneRole::Edge), 3);
-    assert_eq!(catalog.zone_of(ZoneRole::Street), 4);
+    assert_eq!(catalog.config.zones[1].share, 3.0);
+    assert_eq!(catalog.config.zones[2].share, 1.0);
+    assert_eq!(catalog.config.zone_of(ZoneRole::Center), Some(0));
+    assert_eq!(catalog.config.zone_of(ZoneRole::Edge), Some(3));
+    assert_eq!(catalog.config.zone_of(ZoneRole::Street), Some(4));
 }
 
 #[test]
@@ -213,11 +205,6 @@ fn rejects_another_schema() {
 }
 
 #[test]
-fn rejects_a_catalogue_without_zones() {
-    assert_eq!(parse(&content("[]")), Err(SettlementError::NoZones));
-}
-
-#[test]
 fn rejects_two_zones_sharing_an_id() {
     let twin = PARK.replace("\"park\", \"role\"", "\"homes\", \"role\"");
     let json = content(&zones_json(&[CENTER, HOMES, &twin, EDGE, STREET]));
@@ -240,24 +227,30 @@ fn rejects_a_role_that_is_missing_or_declared_twice() {
     let json = content(&zones_json(&[CENTER, HOMES, PARK, EDGE]));
     assert_eq!(
         parse(&json),
-        Err(SettlementError::MissingRole {
-            role: ZoneRole::Street
-        })
+        Err(SettlementError::Unlayable(
+            engine::SettlementError::MissingRole {
+                role: ZoneRole::Street
+            }
+        ))
     );
     let json = content(&zones_json(&[CENTER, HOMES, EDGE, STREET]));
     assert_eq!(
         parse(&json),
-        Err(SettlementError::MissingRole {
-            role: ZoneRole::Park
-        })
+        Err(SettlementError::Unlayable(
+            engine::SettlementError::MissingRole {
+                role: ZoneRole::Park
+            }
+        ))
     );
     let second = EDGE.replace("\"edge\", \"role\"", "\"rim\", \"role\"");
     let json = content(&zones_json(&[CENTER, HOMES, PARK, EDGE, &second, STREET]));
     assert_eq!(
         parse(&json),
-        Err(SettlementError::DuplicateRole {
-            role: ZoneRole::Edge
-        })
+        Err(SettlementError::Unlayable(
+            engine::SettlementError::DuplicateRole {
+                role: ZoneRole::Edge
+            }
+        ))
     );
 }
 
@@ -280,9 +273,9 @@ fn rejects_a_negative_share_greens_or_default() {
     let json = every_role().replace("\"share\": 3.0", "\"share\": -3.0");
     assert_eq!(
         parse(&json),
-        Err(SettlementError::InvalidShare {
-            zone: "homes".to_owned()
-        })
+        Err(SettlementError::Unlayable(
+            engine::SettlementError::InvalidShare { zone: 1 }
+        ))
     );
     let json = every_role().replace("\"greens\": 1.0", "\"greens\": -1.0");
     assert_eq!(
@@ -337,12 +330,19 @@ fn rejects_a_field_that_cannot_be_laid_out() {
     let json = every_role().replace("\"spacing\": 100", "\"spacing\": 0");
     assert_eq!(
         parse(&json),
-        Err(SettlementError::InvalidSpacing { found: 0 })
+        Err(SettlementError::Unlayable(
+            engine::SettlementError::TooLarge {
+                spacing: 0,
+                extent: 33
+            }
+        ))
     );
     let json = every_role().replace("\"chance\": 0.5", "\"chance\": 1.5");
     assert_eq!(
         parse(&json),
-        Err(SettlementError::InvalidChance { found: 1.5 })
+        Err(SettlementError::Unlayable(
+            engine::SettlementError::InvalidChance { found: 1.5 }
+        ))
     );
 }
 
@@ -362,7 +362,13 @@ fn rejects_a_block_layout_that_cannot_hold_a_lot() {
     ] {
         let json = every_role().replace(from, to);
         assert_ne!(json, every_role(), "{from} is in the fixture");
-        assert_eq!(parse(&json), Err(SettlementError::InvalidLayout), "{to}");
+        assert_eq!(
+            parse(&json),
+            Err(SettlementError::Unlayable(
+                engine::SettlementError::InvalidLayout
+            )),
+            "{to}"
+        );
     }
 }
 
@@ -371,10 +377,12 @@ fn rejects_a_spacing_that_lets_two_settlements_overlap() {
     let json = every_role().replace("\"spacing\": 100", "\"spacing\": 33");
     assert_eq!(
         parse(&json),
-        Err(SettlementError::SettlementsOverlap {
-            spacing: 33,
-            extent: 33,
-        })
+        Err(SettlementError::Unlayable(
+            engine::SettlementError::TooLarge {
+                spacing: 33,
+                extent: 33,
+            }
+        ))
     );
     let json = every_role().replace("\"spacing\": 100", "\"spacing\": 34");
     assert!(parse(&json).is_ok());
@@ -388,25 +396,10 @@ fn every_error_says_what_the_content_got_wrong() {
             found: 2,
             expected: 1,
         },
-        SettlementError::NoZones,
         SettlementError::EmptyZoneId,
         SettlementError::DuplicateZone { id: "a".to_owned() },
-        SettlementError::MissingRole {
-            role: ZoneRole::Center,
-        },
-        SettlementError::DuplicateRole {
-            role: ZoneRole::Street,
-        },
-        SettlementError::InvalidSpacing { found: -1 },
-        SettlementError::InvalidChance { found: 0.0 },
-        SettlementError::InvalidLayout,
-        SettlementError::SettlementsOverlap {
-            spacing: 4,
-            extent: 9,
-        },
-        SettlementError::InvalidShare {
-            zone: "a".to_owned(),
-        },
+        SettlementError::Unlayable(engine::SettlementError::InvalidLayout),
+        SettlementError::UnknownMust { id: "a".to_owned() },
         SettlementError::InvalidGreens {
             zone: "a".to_owned(),
         },
@@ -465,44 +458,20 @@ fn rejects_a_patio_that_could_never_be_planted() {
 }
 
 #[test]
-fn a_block_lays_two_by_two_plots_on_a_lattice_of_two() {
-    let catalog = parse(&every_role()).expect("the fixture validates");
-    let mut rules = catalog.layout;
-    rules.inner_lots = false;
-    rules.block = 5;
-    assert_eq!(rules.slots(), vec![(0, 0), (0, 2), (2, 0)]);
-    rules.inner_lots = true;
-    assert_eq!(rules.slots(), vec![(0, 0), (0, 2), (2, 0), (2, 2)]);
-    rules.block = 3;
-    assert_eq!(rules.slots(), vec![(0, 0)]);
-}
-
-#[test]
-fn a_block_may_hold_no_more_lots_than_it_has_plots() {
-    let json = every_role().replace(
-        "\"lots\": { \"min\": 1, \"max\": 2 }",
-        "\"innerLots\": true, \"lots\": { \"min\": 1, \"max\": 4 }",
-    );
-    assert!(parse(&json).is_ok());
-    let json = json.replace("\"max\": 4 }", "\"max\": 5 }");
-    assert_eq!(parse(&json), Err(SettlementError::InvalidLayout));
-}
-
-#[test]
 fn a_zone_may_raise_one_building_type_across_its_whole_block() {
     let json = every_role().replace(
         "\"role\": \"residential\", \"share\": 3.0,",
         "\"role\": \"residential\", \"share\": 3.0, \"uniform\": true,",
     );
     let catalog = parse(&json).expect("a uniform zone validates");
-    assert!(catalog.zones[1].uniform);
-    assert!(!catalog.zones[0].uniform);
+    assert!(catalog.config.zones[1].uniform);
+    assert!(!catalog.config.zones[0].uniform);
 }
 
 #[test]
 fn reads_how_often_a_block_is_notched_shrunk_or_merged() {
     let catalog = parse(&every_role()).expect("the fixture validates");
-    let shapes = catalog.layout.shapes;
+    let shapes = catalog.config.layout.shapes;
     assert_eq!(
         (shapes.notch, shapes.shrink, shapes.merge),
         (0.2, 0.1, 0.15)
@@ -517,7 +486,11 @@ fn a_layout_without_shapes_keeps_every_block_square() {
         "",
     );
     assert!(!json.contains("notch"));
-    let shapes = parse(&json).expect("shapes are optional").layout.shapes;
+    let shapes = parse(&json)
+        .expect("shapes are optional")
+        .config
+        .layout
+        .shapes;
     assert_eq!((shapes.notch, shapes.shrink, shapes.merge), (0.0, 0.0, 0.0));
 }
 
@@ -530,7 +503,13 @@ fn rejects_shape_shares_that_are_not_shares_or_add_up_past_one() {
         ("\"split\": 0.05", "\"split\": 0.6"),
     ] {
         let json = every_role().replace(from, to);
-        assert_eq!(parse(&json), Err(SettlementError::InvalidLayout), "{to}");
+        assert_eq!(
+            parse(&json),
+            Err(SettlementError::Unlayable(
+                engine::SettlementError::InvalidLayout
+            )),
+            "{to}"
+        );
     }
 }
 
@@ -539,11 +518,11 @@ const VERGE: &str = r#"{ "id": "verge", "role": "verge", "weights": { "tree": 1.
 #[test]
 fn a_verge_is_optional_and_found_when_declared() {
     let catalog = parse(&every_role()).expect("the fixture validates");
-    assert_eq!(catalog.verge(), None);
+    assert_eq!(catalog.config.zone_of(ZoneRole::Verge), None);
     let json = content(&zones_json(&[CENTER, HOMES, PARK, EDGE, STREET, VERGE]));
     let catalog = parse(&json).expect("a verge validates");
-    assert_eq!(catalog.verge(), Some(5));
-    assert_eq!(catalog.zones[5].role, ZoneRole::Verge);
+    assert_eq!(catalog.config.zone_of(ZoneRole::Verge), Some(5));
+    assert_eq!(catalog.config.zones[5].role, ZoneRole::Verge);
 }
 
 #[test]
@@ -554,8 +533,22 @@ fn rejects_two_verges() {
     ]));
     assert_eq!(
         parse(&json),
-        Err(SettlementError::DuplicateRole {
-            role: ZoneRole::Verge
-        })
+        Err(SettlementError::Unlayable(
+            engine::SettlementError::DuplicateRole {
+                role: ZoneRole::Verge
+            }
+        ))
     );
+}
+
+#[test]
+fn what_every_settlement_raises_has_to_exist() {
+    let with = |id: &str| {
+        let musts = format!("\"musts\": [\"{id}\"], \"zones\"");
+        parse(&every_role().replace("\"zones\"", &musts))
+    };
+    let catalog = with("hut").expect("a known must validates");
+    assert_eq!(catalog.config.musts, [index("hut")]);
+    let id = "castle".to_owned();
+    assert_eq!(with(&id), Err(SettlementError::UnknownMust { id }));
 }

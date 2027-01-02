@@ -1,5 +1,9 @@
 use std::collections::HashMap;
 
+use iso_engine_core::settlements::{
+    self as engine, SettlementConfig, SettlementLayout, ShapeShares, Zone, ZoneRole,
+};
+
 use crate::entities::EntityCatalog;
 use crate::entities::wfc::WfcCatalog;
 
@@ -27,127 +31,13 @@ impl ZoneProfile {
     }
 }
 
-/// What part of a settlement's block grid a zone covers.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum ZoneRole {
-    /// The one block nearest the middle of the grid: the plaza with the great hall.
-    Center,
-    /// A block of buildings, each on a lot of its rim beside a street, with trees between them.
-    Residential,
-    /// A block with no house: its lots raise woods and decor, ringed by streets.
-    Park,
-    /// The open band around the street grid, and every block the grid trimmed away.
-    Edge,
-    /// The streets between the blocks and the exits into the wild.
-    Street,
-    /// Optional: the rim of a block that stands right in front of a street, seen from the camera.
-    Verge,
-}
-
-impl ZoneRole {
-    /// Every role, in the order a catalogue is checked for them.
-    pub const ALL: [ZoneRole; 5] = [
-        ZoneRole::Center,
-        ZoneRole::Residential,
-        ZoneRole::Park,
-        ZoneRole::Edge,
-        ZoneRole::Street,
-    ];
-
-    /// Whether exactly one zone may play this role.
-    fn is_unique(self) -> bool {
-        matches!(
-            self,
-            ZoneRole::Center | ZoneRole::Edge | ZoneRole::Street | ZoneRole::Verge
-        )
-    }
-}
-
-/// One semantic zone of a settlement: its role in the block grid.
+/// A kind of place in a settlement. Its role is at the same place of the `zones` of the configuration.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SettlementZone {
-    /// Stable identifier used by the engine and the content (`center`, `residential`…).
+    /// Stable identifier used by the content (`center`, `residential`…).
     pub id: String,
-    /// The part of the block grid this zone covers.
-    pub role: ZoneRole,
-    /// Relative weight against the other residential and park zones when a block is dealt.
-    pub share: f64,
-    /// Whether every lot of one block raises the same building, so a block reads as a market or a row.
-    pub uniform: bool,
     /// What this zone grows.
     pub profile: ZoneProfile,
-}
-
-/// How a settlement lays its block grid out, in columns.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct LayoutRules {
-    /// Fewest blocks along each axis.
-    pub blocks_min: i32,
-    /// Most blocks along each axis.
-    pub blocks_max: i32,
-    /// Side of one square block, streets excluded.
-    pub block: i32,
-    /// Width of every street between two blocks.
-    pub street: i32,
-    /// Width of the open band around the outer streets.
-    pub edge: i32,
-    /// How far each exit street runs on into the wild.
-    pub exit: i32,
-    /// Share of the grid's corner blocks trimmed away, in `[0, 1]`.
-    pub trim: f64,
-    /// Share of the blocks on the camera's side that are parks whatever the deal, in `[0, 1]`.
-    pub front_park: f64,
-    /// Fewest lots on a block.
-    pub lots_min: u32,
-    /// Most lots on a block; never more than [`LayoutRules::slots`] holds.
-    pub lots_max: u32,
-    /// Whether a residential block also raises lots inside its rim, a second row behind the ones beside the street.
-    pub inner_lots: bool,
-    /// How often a block breaks the square: notched, shrunk or merged with a neighbour.
-    pub shapes: ShapeShares,
-}
-
-/// The share of blocks that leave the plain square, each in `[0, 1]` and together no more than one.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct ShapeShares {
-    /// Share of blocks that lose a corner square of half their side to the street.
-    pub notch: f64,
-    /// Share of blocks that lose one whole side row to the street.
-    pub shrink: f64,
-    /// Share of blocks that swallow the street towards their `+x` or `+y` neighbour.
-    pub merge: f64,
-    /// Share of blocks cut in two by an alley through their middle, joining the streets on either side.
-    pub split: f64,
-}
-
-impl LayoutRules {
-    /// Columns from one block to the next: a block and the street after it.
-    pub fn pitch(&self) -> i32 {
-        self.block + self.street
-    }
-
-    /// Columns the settlement reaches past its outer streets: the wider of edge and exit.
-    pub fn margin(&self) -> i32 {
-        self.edge.max(self.exit)
-    }
-
-    /// The plots a block may hold, as offsets of their low corner from the block's: 2×2 plots on a lattice of two.
-    pub fn slots(&self) -> Vec<(i32, i32)> {
-        let inner = self.inner_lots;
-        let mut slots: Vec<(i32, i32)> = (0..self.block - 1)
-            .step_by(2)
-            .flat_map(|x| (0..self.block - 1).step_by(2).map(move |y| (x, y)))
-            .filter(|&(x, y)| inner || x == 0 || y == 0)
-            .collect();
-        slots.sort_by_key(|&(x, y)| (x + y, x));
-        slots
-    }
-
-    /// Columns the widest settlement spans along one axis, margins included.
-    pub fn max_extent(&self) -> i32 {
-        self.blocks_max * self.pitch() + self.street + 2 * self.margin()
-    }
 }
 
 /// How the greenery of a settlement clusters around what is already standing.
@@ -187,20 +77,14 @@ pub struct PatioRules {
 pub struct SettlementCatalog {
     /// The schema the file declared; always [`SETTLEMENTS_SCHEMA_VERSION`] after validation.
     pub schema_version: u32,
-    /// Columns between two candidate settlement sites, on each axis.
-    pub spacing: i32,
-    /// Share of candidate sites that host a settlement, in `(0, 1]`.
-    pub chance: f64,
-    /// How each settlement lays its block grid out.
-    pub layout: LayoutRules,
+    /// Where the settlements are, how they are laid and what every one of them has to raise.
+    pub config: SettlementConfig,
     /// What grows outside every settlement.
     pub wilderness: ZoneProfile,
     /// How the greenery of a settlement clusters around what is already standing.
     pub greens: GreensRules,
-    /// The zones in file order; indices into it are stable for one loaded catalogue.
+    /// The zones in file order, the same as in `config`.
     pub zones: Vec<SettlementZone>,
-    /// The blueprints every settlement raises on one of its lots, by their place in the entity catalog.
-    pub musts: Vec<usize>,
     plot: Vec<f64>,
 }
 
@@ -208,21 +92,6 @@ impl SettlementCatalog {
     /// The weight with which the free columns of a 2×2 plot dress themselves with the blueprint at `index`.
     pub fn plot(&self, index: usize) -> f64 {
         self.plot.get(index).copied().unwrap_or(0.0)
-    }
-
-    /// The index of the verge zone, when the content declares one.
-    pub fn verge(&self) -> Option<usize> {
-        self.zones
-            .iter()
-            .position(|zone| zone.role == ZoneRole::Verge)
-    }
-
-    /// The index of the first zone playing `role`; validation keeps one of every role.
-    pub fn zone_of(&self, role: ZoneRole) -> usize {
-        self.zones
-            .iter()
-            .position(|zone| zone.role == role)
-            .unwrap_or(0)
     }
 }
 
@@ -238,8 +107,6 @@ pub enum SettlementError {
         /// What this engine accepts.
         expected: u32,
     },
-    /// The catalogue declares no zone at all.
-    NoZones,
     /// A zone id was empty.
     EmptyZoneId,
     /// Two zones share an id.
@@ -247,40 +114,8 @@ pub enum SettlementError {
         /// The duplicated id.
         id: String,
     },
-    /// No zone plays a role the block grid needs.
-    MissingRole {
-        /// The role nobody plays.
-        role: ZoneRole,
-    },
-    /// Two zones play a role only one may.
-    DuplicateRole {
-        /// The role played twice.
-        role: ZoneRole,
-    },
-    /// The spacing between candidate sites was not a positive number of columns.
-    InvalidSpacing {
-        /// What the file declared.
-        found: i32,
-    },
-    /// The share of candidate sites that host a settlement was not in `(0, 1]`.
-    InvalidChance {
-        /// What the file declared.
-        found: f64,
-    },
-    /// The block layout could not cut a grid with room for a lot on every block.
-    InvalidLayout,
-    /// Two neighbouring settlements could overlap.
-    SettlementsOverlap {
-        /// The spacing the file declared.
-        spacing: i32,
-        /// The columns the widest settlement spans.
-        extent: i32,
-    },
-    /// A zone's share of the blocks was not finite and non-negative.
-    InvalidShare {
-        /// The offending zone.
-        zone: String,
-    },
+    /// The engine cannot lay settlements out like this.
+    Unlayable(engine::SettlementError),
     /// A greenery density was not finite and non-negative.
     InvalidGreens {
         /// The offending zone.
@@ -326,38 +161,11 @@ impl std::fmt::Display for SettlementError {
                 f,
                 "unsupported settlements schema version {found}, expected {expected}"
             ),
-            SettlementError::NoZones => {
-                write!(f, "the settlements catalogue declares no zone")
-            }
             SettlementError::EmptyZoneId => write!(f, "a settlement zone has an empty id"),
             SettlementError::DuplicateZone { id } => {
                 write!(f, "two settlement zones share the id {id}")
             }
-            SettlementError::MissingRole { role } => {
-                write!(f, "no settlement zone plays the {role:?} role")
-            }
-            SettlementError::DuplicateRole { role } => {
-                write!(f, "only one settlement zone may play the {role:?} role")
-            }
-            SettlementError::InvalidSpacing { found } => write!(
-                f,
-                "spacing must be a positive number of columns, got {found}"
-            ),
-            SettlementError::InvalidChance { found } => {
-                write!(f, "chance must be in (0, 1], got {found}")
-            }
-            SettlementError::InvalidLayout => write!(
-                f,
-                "layout needs at least one block per axis with min no greater than max, blocks of three columns or more, streets of one or more, no negative edge or exit, shares in [0, 1] and no more lots per block than its rim has slots"
-            ),
-            SettlementError::SettlementsOverlap { spacing, extent } => write!(
-                f,
-                "spacing {spacing} is not wider than the {extent} columns the widest settlement spans"
-            ),
-            SettlementError::InvalidShare { zone } => write!(
-                f,
-                "zone {zone} has a share that is not finite and non-negative"
-            ),
+            SettlementError::Unlayable(reason) => write!(f, "{reason}"),
             SettlementError::InvalidGreens { zone } => write!(
                 f,
                 "zone {zone} has a greens density that is not finite and non-negative"
@@ -392,9 +200,9 @@ impl std::fmt::Display for SettlementError {
 impl std::error::Error for SettlementError {}
 
 #[derive(serde::Deserialize)]
-struct RawCount {
-    min: i64,
-    max: i64,
+struct RawCount<T> {
+    min: T,
+    max: T,
 }
 
 #[derive(Default, serde::Deserialize)]
@@ -411,7 +219,7 @@ struct RawShapes {
 
 #[derive(serde::Deserialize)]
 struct RawLayout {
-    blocks: RawCount,
+    blocks: RawCount<i32>,
     block: i32,
     street: i32,
     edge: i32,
@@ -419,7 +227,7 @@ struct RawLayout {
     trim: f64,
     #[serde(rename = "frontPark")]
     front_park: f64,
-    lots: RawCount,
+    lots: RawCount<u32>,
     #[serde(default, rename = "innerLots")]
     inner_lots: bool,
     #[serde(default)]
@@ -448,6 +256,17 @@ struct RawZone {
     uniform: bool,
     #[serde(flatten)]
     profile: RawProfile,
+}
+
+impl RawZone {
+    /// The part it plays in a settlement, as the engine takes it.
+    fn part(&self) -> Zone {
+        Zone {
+            role: self.role,
+            share: self.share,
+            uniform: self.uniform,
+        }
+    }
 }
 
 #[derive(serde::Deserialize)]
@@ -486,40 +305,21 @@ struct RawSettlements {
     musts: Vec<String>,
 }
 
-/// Validates the block layout: a grid every block of which has a slot for each of its lots.
-fn layout_of(raw: &RawLayout) -> Result<LayoutRules, SettlementError> {
-    let share = |value: f64| value.is_finite() && (0.0..=1.0).contains(&value);
-    let valid = (1..=64).contains(&raw.blocks.min)
-        && raw.blocks.max >= raw.blocks.min
-        && raw.blocks.max <= 64
-        && (3..=64).contains(&raw.block)
-        && (1..=8).contains(&raw.street)
-        && (0..=64).contains(&raw.edge)
-        && (0..=64).contains(&raw.exit)
-        && share(raw.trim)
-        && share(raw.front_park)
-        && raw.lots.min >= 0
-        && raw.lots.max >= raw.lots.min
-        && raw.lots.max <= 64
-        && share(raw.shapes.notch)
-        && share(raw.shapes.shrink)
-        && share(raw.shapes.merge)
-        && share(raw.shapes.split)
-        && raw.shapes.notch + raw.shapes.shrink + raw.shapes.merge + raw.shapes.split <= 1.0;
-    if !valid {
-        return Err(SettlementError::InvalidLayout);
-    }
-    let layout = LayoutRules {
-        blocks_min: raw.blocks.min as i32,
-        blocks_max: raw.blocks.max as i32,
+/// Columns to a side of the lots the buildings of this game are made for.
+const LOT: i32 = 2;
+
+/// The block layout as the engine takes it.
+fn layout_of(raw: &RawLayout) -> SettlementLayout {
+    SettlementLayout {
+        blocks: (raw.blocks.min, raw.blocks.max),
         block: raw.block,
         street: raw.street,
         edge: raw.edge,
         exit: raw.exit,
         trim: raw.trim,
         front_park: raw.front_park,
-        lots_min: raw.lots.min as u32,
-        lots_max: raw.lots.max as u32,
+        lot: LOT,
+        lots: (raw.lots.min, raw.lots.max),
         inner_lots: raw.inner_lots,
         shapes: ShapeShares {
             notch: raw.shapes.notch,
@@ -527,11 +327,7 @@ fn layout_of(raw: &RawLayout) -> Result<LayoutRules, SettlementError> {
             merge: raw.shapes.merge,
             split: raw.shapes.split,
         },
-    };
-    if layout.lots_max as usize > layout.slots().len() {
-        return Err(SettlementError::InvalidLayout);
     }
-    Ok(layout)
 }
 
 /// Validates the greenery rules: finite, ordered distances and shares that read as shares.
@@ -645,23 +441,6 @@ fn profile_of(
     })
 }
 
-/// Checks that every role the block grid deals is played, and the unique ones only once.
-fn check_roles(zones: &[SettlementZone]) -> Result<(), SettlementError> {
-    for role in ZoneRole::ALL.into_iter().chain([ZoneRole::Verge]) {
-        let players = zones.iter().filter(|zone| zone.role == role).count();
-        if role == ZoneRole::Verge && players == 0 {
-            continue;
-        }
-        if players == 0 {
-            return Err(SettlementError::MissingRole { role });
-        }
-        if players > 1 && role.is_unique() {
-            return Err(SettlementError::DuplicateRole { role });
-        }
-    }
-    Ok(())
-}
-
 /// The places in the catalog of what every settlement raises: known entities that fit a plot.
 fn musts_of(raw: &[String], entities: &EntityCatalog) -> Result<Vec<usize>, SettlementError> {
     raw.iter()
@@ -689,22 +468,15 @@ pub fn parse_settlements(
             expected: SETTLEMENTS_SCHEMA_VERSION,
         });
     }
-    if raw.spacing <= 0 {
-        return Err(SettlementError::InvalidSpacing { found: raw.spacing });
-    }
-    if !raw.chance.is_finite() || raw.chance <= 0.0 || raw.chance > 1.0 {
-        return Err(SettlementError::InvalidChance { found: raw.chance });
-    }
-    let layout = layout_of(&raw.layout)?;
-    if raw.spacing <= layout.max_extent() {
-        return Err(SettlementError::SettlementsOverlap {
-            spacing: raw.spacing,
-            extent: layout.max_extent(),
-        });
-    }
-    if raw.zones.is_empty() {
-        return Err(SettlementError::NoZones);
-    }
+    let config = SettlementConfig {
+        spacing: raw.spacing,
+        chance: raw.chance,
+        layout: layout_of(&raw.layout),
+        zones: raw.zones.iter().map(RawZone::part).collect(),
+        musts: musts_of(&raw.musts, entities)?,
+        ..SettlementConfig::default()
+    };
+    config.check().map_err(SettlementError::Unlayable)?;
     let wilderness = profile_of(&raw.wilderness, "wilderness", entities, wfc)?;
     let greens = greens_of(&raw.greens)?;
     let mut zones = Vec::with_capacity(raw.zones.len());
@@ -720,30 +492,18 @@ pub fn parse_settlements(
                 id: zone.id.clone(),
             });
         }
-        if !zone.share.is_finite() || zone.share < 0.0 {
-            return Err(SettlementError::InvalidShare {
-                zone: zone.id.clone(),
-            });
-        }
         let profile = profile_of(&zone.profile, &zone.id, entities, wfc)?;
         zones.push(SettlementZone {
             id: zone.id.clone(),
-            role: zone.role,
-            share: zone.share,
-            uniform: zone.uniform,
             profile,
         });
     }
-    check_roles(&zones)?;
     Ok(SettlementCatalog {
         schema_version: raw.schema_version,
-        spacing: raw.spacing,
-        chance: raw.chance,
-        layout,
+        config,
         wilderness,
         greens,
         zones,
-        musts: musts_of(&raw.musts, entities)?,
         plot: weights_of(&raw.plot, 0.0, "plot", entities, wfc)?,
     })
 }

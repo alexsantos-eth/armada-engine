@@ -7,9 +7,9 @@ Blueprints are persistent data contracts and must keep their serialisation compa
 It holds no sprites, scene nodes or visual effects. Looks and rendering are solved in the asset and client domains.
 
 
-**Ship at the spawn (`crash_site.rs`).** `crashed_ship` (2×2) does not come out of the WFC (weight 0, which the validator admits): the first step of `PlacementPass` lays it behind the spawn, with the ideal anchor at (-9,-3) and always `KEEPS_OFF` (4) columns or more from the player, so that its buttons do not show on landing (nose towards them; `spawn_centre(settlements)`: 4 columns inside the end of a road of the village nearest the origin, `WorldSettlements::spawn_gate`, for any seed; `SPAWN_CENTRE` only when there is no village within 3 rings of sites), on the first dry ground (grass, sand or earth) on a single level where it fits without covering that column, searching up to 6 columns around the ideal anchor. Only the chunk that holds the ideal anchor decides, so it never comes out twice. `raise_crashed_ship` is the API. There is no loose debris around. The ship is neither gathered nor destroyed (no rule in `items.json`); its pieces `ship_wing` and `ship_engine` stay in the kit for later.
+**Ship at the spawn (`crash_site.rs`).** `crashed_ship` (2×2) does not come out of the WFC (weight 0, which the validator admits): the first step of `PlacementPass` lays it behind the spawn, with the ideal anchor at (-9,-3) and always `KEEPS_OFF` (4) columns or more from the player, so that its buttons do not show on landing (nose towards them; `spawn_centre(settlements)`: 4 columns inside the end of a road of the village nearest the origin, the engine's `WorldSettlements::start`, for any seed; `SPAWN_CENTRE` only when there is no village within 6 rings of sites), on the first dry ground (grass, sand or earth) on a single level where it fits without covering that column, searching up to 6 columns around the ideal anchor. Only the chunk that holds the ideal anchor decides, so it never comes out twice. `raise_crashed_ship` is the API. There is no loose debris around. The ship is neither gathered nor destroyed (no rule in `items.json`); its pieces `ship_wing` and `ship_engine` stay in the kit for later.
 
-**Lots with an owner.** A lot with `Lot::must` tries that blueprint first (`lots.rs`); if it does not fit, it goes on with those of its zone.
+**Lots with an owner.** A lot with `Lot::must` tries that blueprint first (`lots.rs`); if it does not fit, it goes on with those of its zone. The order is the engine's `settlements::Picks`, which also says what to try on each free tile of a plot.
 
 **2×2 decoration without collision.** `pebble_field`, `stone_garden`, `grass_meadow`, `grass_dry`, `flower_meadow` and `leaf_litter` are `length 2 × width 2` blueprints with collision `[0, 0, 0, 0]`: they break the one-tile grid to give pebbles, grass, flowers and fallen leaves that can be walked on. They come out of the WFC with small weights (`wfc.json`), the flat ones are drawn with `drawUnderPlayer` and the grass ones sway with `sway`. Their sprite comes from `vox_models.py`; test scene `lib/scenes/pr-decor-2x2.json`.
 
@@ -300,7 +300,7 @@ The internal functions and constants. They show how the domain is broken down an
 
 - [`area_of`](lots.rs) — The rectangle `columns` cover, or `None` when there are none.
 - [`LOT_LABEL`](lots.rs) — Label for the stream that picks the building every lot raises.
-- [`RETRY_STRIDE`](lots.rs) — Step between the lattice rows one lot reads its retries from.
+- [`DRESS_ROWS`](lots.rs) — Rows of noise from the pick of what dresses a column to whether it is dressed at all.
 
 ### `placement.rs`
 
@@ -376,6 +376,8 @@ The internal functions and constants. They show how the domain is broken down an
   - Signature: `pub fn evict_unsupported( columns: &[TerrainColumn], entities: &mut Vec<Entity>, placed: &mut SpatialIndex<Entity>, ) -> usize {`
 
 ### `signposts.rs`
+
+A post stands beside each of the engine's `Settlement::gates`, one step into the road from its end, with its arrow towards the village.
 
 #### Functions and methods
 

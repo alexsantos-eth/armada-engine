@@ -109,6 +109,27 @@ fn gpu_checks_run_on_a_real_opengl_context() {
             ("the keys guide scene plays", || {
                 check(play("pr-keys-guide"))
             }),
+            ("the collect guide scene plays", || {
+                check(play("pr-collect-guide"))
+            }),
+            ("the tower guide scene plays", || {
+                check(play("pr-tower-guide"))
+            }),
+            ("the upgrade guide scene plays", || {
+                check(play("pr-upgrade-guide"))
+            }),
+            ("the pack leave guide scene plays", || {
+                check(play("pr-pack-leave-guide"))
+            }),
+            ("the shop leave guide scene plays", || {
+                check(play("pr-shop-leave-guide"))
+            }),
+            ("the compass guide scene plays", || {
+                check(play("pr-compass-guide"))
+            }),
+            ("the clock guide scene plays", || {
+                check(play("pr-clock-guide"))
+            }),
             ("the owned buttons scene plays", || {
                 check(play("pr-owned-buttons"))
             }),

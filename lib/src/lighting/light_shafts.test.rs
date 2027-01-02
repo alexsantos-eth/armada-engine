@@ -71,7 +71,7 @@ fn shipped_field() -> WorldSettlements {
 #[test]
 fn shafts_stay_inside_villages_at_most_three_each() {
     let field = shipped_field();
-    let spacing = field.catalog().spacing;
+    let spacing = field.config().spacing;
     let mut villages = 0;
     for site_y in -3..3 {
         for site_x in -3..3 {
@@ -102,7 +102,7 @@ fn shafts_stay_inside_villages_at_most_three_each() {
 #[test]
 fn shafts_around_a_village_include_its_own_once() {
     let field = shipped_field();
-    let spacing = field.catalog().spacing;
+    let spacing = field.config().spacing;
     let village = (0..spacing)
         .step_by(3)
         .find_map(|y| {
