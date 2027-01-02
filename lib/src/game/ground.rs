@@ -5,7 +5,7 @@ use iso::terrain::{TerrainColumn, TerrainMaterial};
 use iso::water::ShoreField;
 use iso::world::ChunkManager;
 
-use crate::water::reflection_view::WaterCell;
+use iso::water::WaterCell;
 
 /// Wraps a `ChunkManager` so it satisfies `PlayerGround` for locomotion.
 pub(crate) struct ChunkGround<'a> {

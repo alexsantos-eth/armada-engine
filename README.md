@@ -26,9 +26,9 @@ The hero walks, runs, jumps (double jump with a flip), swims, climbs and can put
 
 | Component | Version |
 |-----------|---------|
-| **Game (iso-core)** | **0.198.10** |
-| Graphics-free domain (`iso`) | 0.39.2 |
-| Isometric engine (`iso-engine`) | 0.12.0 |
+| **Game (iso-core)** | **0.198.12** |
+| Graphics-free domain (`iso`) | 0.39.3 |
+| Isometric engine (`iso-engine`) | 0.14.0 |
 | Graphics / window | Macroquad 0.4.16 |
 | Language | Rust 1.99.1 (edition 2024) |
 

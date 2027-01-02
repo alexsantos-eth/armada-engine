@@ -29,8 +29,7 @@ pub mod space;
 pub mod terrain;
 pub mod testbed;
 pub mod time;
-pub mod wind;
 pub mod windows;
 pub mod world;
 
-pub use iso_engine_core::{det_math, grid, paths, projection, random, simulation, water};
+pub use iso_engine_core::{det_math, grid, paths, projection, random, simulation, water, wind};

@@ -10,7 +10,7 @@ This client domain owns the running game: the start (`state.rs`), the game's con
 
 **Tool perks:** when a harvest ends, `frame.rs` fells the target with `fell` and, when an `area` tool is carried, also the neighbours `iso::harvest::area_targets` picks (each with its yield doubled when due); the magnet of `pick_up_drops` is stretched by `magnet_factor`. With a full backpack what does not fit stays on the ground, without magnet, and `pick_up_drops` shakes the HUD's backpack (`ClayHud::shake_full`) with the `InventoryFull` sound, without a text notice. A workshop opens the shop with the focus of its tool families (`Shop::focus`, from `economy.json`) and the "Upgrade" tab. The goal comes from `goal_view` (`shop.rs`): the smith's cheapest tool not yet carried, as an icon and a thin bar inside the wallet (visible from the first coin).
 
-The world is never touched from drawing: `frame.rs` changes state, `scene.rs` only reads and fills the draw queue. The locomotion and reflection adapters live in `ground.rs`.
+The world is never touched from drawing: `frame.rs` changes state, `scene.rs` only reads and fills the draw queue. The locomotion and reflection adapters live in `ground.rs`. What the water shows is queued by the engine's `push_reflection`, with the style `REFLECTIONS`; the crowns of the trees lean with its `WindConfig` (`WIND`), by the strength of each biome.
 
 The **route** decides what is started (`gui::Route`, which `app::run` asks and passes to `Game::new` along with the scripted scene, if any). Two flags of `Game` replace "is there an editing session?": `streams` (the world is streamed around the player) and `persists` (this run loads and writes the save); a flat world, whether the editor or a scene asks for it, neither streams nor saves. `lit` and `shown` are what the view left from the last frame: whether what is on screen is generated with its light baked, and which chunks it drew. `state.rs` loads the atlas page by page (`atlas.png`, `atlas-1.png`…; each brings its normals below the colour), pastes them into a single texture when the GPU admits it (so the atlas is drawn in one batch) and stacks the colour of all of them in a single image to measure the masks. On the editor's route, `state.rs` neither loads the save nor generates anything: it injects a flat `MAKER_CHUNK` with `terrain::flat_chunk` and creates the editing session (`maker`), and `frame.rs` then takes its own path — an editor stroke instead of streaming, without unloading or saving, with the light baked again only when the stroke changed terrain or entities. The rest of the frame (input, ticks, camera, scene) is the same.
 
@@ -251,7 +251,7 @@ The camera's height is the engine's `CameraFocus`: `frame.rs` advances it with t
 
 #### Internal functions
 
-- [`water_cell_of`](ground.rs) — The pure rule: a column with water → `WaterCell` with its own level and elevation; any other material or no column → `None`. `WaterField` applies it once when building the frame's index.
+- [`water_cell_of`](ground.rs) — The pure rule: a column with water → `iso::water::WaterCell` with its own level and elevation; any other material or no column → `None`. `WaterField` applies it once when building the frame's index.
   - Signature: `fn water_cell_of(column: Option<TerrainColumn>) -> Option<WaterCell> {`
 
 ### `frame.rs`

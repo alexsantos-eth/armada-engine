@@ -82,7 +82,7 @@ The functions, methods and constants this domain exports, with their signature a
 - [`fire`](entity.rs) — Whether the entity is a fire the client animates with flames, sparks and smoke.
   - Signature: `pub fn fire(&self) -> bool {`
 - [`sway`](entity.rs) — The blueprint's wind sway settings (`None` = rigid).
-  - Signature: `pub fn sway(&self) -> Option<&EntitySway> {`
+  - Signature: `pub fn sway(&self) -> Option<&EntitySway> {` (`EntitySway` is the engine's `SwayParams`)
 
 - [`reflection_source`](entity.rs) — Its own reflection sprite (`None` = the one derived from the sprite).
   - Signature: `pub fn reflection_source(&self) -> Option<&str> {`

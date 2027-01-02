@@ -57,7 +57,7 @@ owns something holds its types, rules and tests: for example
 - Create a folder when a responsibility has more than one file or an
   API of its own. Do not create empty folders or modules for future work.
 - A production file has a name specific to its responsibility
-  (`chunk_manager.rs`, `reflection_view.rs`), not generic names such as
+  (`chunk_manager.rs`, `shadow_view.rs`), not generic names such as
   `utils.rs`, `common.rs`, `helpers.rs` or `implementation.rs`.
 - Keep shared types in the domain that owns their contract. Extract
   a common module only with at least two real consumers and a clear

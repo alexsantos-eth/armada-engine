@@ -119,7 +119,7 @@ impl Game {
         let strength = self
             .manager
             .biomes()
-            .map_or(iso::wind::DEFAULT_WIND_STRENGTH, |world| {
+            .map_or(iso::wind::WindConfig::DEFAULT.strength, |world| {
                 world.biome(cell.x, cell.y).wind_strength
             });
         self.maybe_call_a_bird(listener, phase, frame_ms);

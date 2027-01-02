@@ -149,10 +149,10 @@ mask). Grass that borders earth also uses the 15 blocks `groundedge/block_1..15.
 (class `GroundEdge`): a corner Wang set, where each corner of the tile touches earth or not and the
 earth bed follows the bilinear field of those four corners, with a jitter periodic per tile;
 two tiles that share a side share its two corners, so their beds match
-(`ground_edge_mask` in `iso::terrain`, `TerrainFrames::ground_edge` in the client). Roads that border earth have no variant of their own: over their block goes a transparent
+(`ground_edge_mask` in `iso::terrain`, `BlockSet::with_blend` in the engine, filled by `TerrainFrames::new`). Roads that border earth have no variant of their own: over their block goes a transparent
 earth patch (`groundedgelayer/block_1..15.png`, class `GroundEdgeLayer`, the same corner field
 but with a slightly shorter bed so as not to enter the road's), which the client puts with
-`TerrainFrames::ground_edge_layer`. The patch sticks out a hair over the tile's edge and carries clods of earth
+`BlockSet::with_road_patches`. The patch sticks out a hair over the tile's edge and carries clods of earth
 over the grass tufts that cross the edge, so that no green seam is left. They are terrain like the stairs: mass from edge to edge of the tile, a clay render
 over that of hard cubes. The grass drips over the earth and carries tufts (lawn at z = 79); the
 earth, clods and pebbles (z = 81); the sand, a lighter crust, low ripples and the odd
